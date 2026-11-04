@@ -105,7 +105,10 @@ watch(items, () => {
   <div h-full flex="~ col" text-left>
     <div flex="~ col" flex-1 min-h-0 w-full md:max-w-5xl md:mx-auto>
       <header px-4 md:px-8 pt-8 pb-3 flex items-center justify-between>
-        <h1 text-lg font-bold text-gray-200>{{ title }}</h1>
+        <div flex items-center gap-3 min-w-0>
+          <h1 text-lg font-bold text-gray-200>{{ title }}</h1>
+          <slot name="title-extra" />
+        </div>
         <div flex items-center gap-4>
           <button v-if="items.length" @click="handleClearAll" text-sm text-gray-400 hover:text-white>
             Limpar tudo

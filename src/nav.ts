@@ -1,4 +1,4 @@
-import { ListChecks, Briefcase, ShoppingCart, BookOpen, Dumbbell, PiggyBank } from 'lucide-vue-next'
+import { ListChecks, ShoppingCart, BookOpen, Dumbbell, PiggyBank } from 'lucide-vue-next'
 import type { LucideIcon } from 'lucide-vue-next'
 
 export interface NavItem {
@@ -9,7 +9,6 @@ export interface NavItem {
 
 export const navItems: NavItem[] = [
   { name: 'todo', label: 'Tarefas', icon: ListChecks },
-  { name: 'work', label: 'Trabalho', icon: Briefcase },
   { name: 'shopping', label: 'Mercado', icon: ShoppingCart },
   { name: 'recipes', label: 'Receitas', icon: BookOpen },
   { name: 'workouts', label: 'Treinos', icon: Dumbbell },
