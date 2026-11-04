@@ -16,7 +16,7 @@ import {
 import type { ListItem } from '../types'
 import { capitalize } from '../utils'
 
-// Shared behavior behind Tarefas/Mercado: a checkable, reorderable, Firestore-backed
+// Shared behavior behind Tarefas/Trabalho/Mercado: a checkable, reorderable, Firestore-backed
 // list. Each collection gets its own singleton store (mirrors useFinance/useRecipes'
 // module-level singleton pattern, just parameterized by collection name).
 export function createSimpleListStore(collectionName: string) {
@@ -123,3 +123,4 @@ export function createSimpleListStore(collectionName: string) {
 
 export const useTodos = createSimpleListStore('todos')
 export const useShoppingList = createSimpleListStore('shopping')
+export const useWorkTodos = createSimpleListStore('work')
