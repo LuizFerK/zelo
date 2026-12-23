@@ -39,7 +39,7 @@ defineEmits<{
       @click="$emit('edit-weight', exercise.id)"
       flex-shrink-0 h-8 rounded-full flex items-center justify-center gap-1 transition-colors
       :class="weight
-        ? 'px-3 border border-accent/30 bg-accent/8 text-accent font-mono text-[13px] font-semibold'
+        ? 'px-3 border border-accent/30 bg-accent/8 text-accent tabular-nums text-[13px] font-semibold'
         : 'w-11 border border-white/8 bg-raised text-subtle hover:text-fg'"
       :aria-label="weight ? `Peso: ${weight} kg. Editar` : 'Anotar peso do exercício'"
     >

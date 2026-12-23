@@ -83,7 +83,7 @@ function handleSaveWeight(weight: number) {
         </div>
         <div hidden md:flex="~ col" gap-0.5>
           <span text-xs text-subtle>Pesos anotados</span>
-          <span class="text-[15px]" font-mono  font-semibold>{{ dayWeighted }}/{{ dayExercises.length }}</span>
+          <span class="text-[15px]" tabular-nums  font-semibold>{{ dayWeighted }}/{{ dayExercises.length }}</span>
         </div>
       </section>
 

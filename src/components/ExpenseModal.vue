@@ -82,7 +82,7 @@ function close() {
         <ChevronLeft :size="22" />
       </button>
       <h2 m-0 text-xl font-semibold tracking-tight>{{ stepTitles[currentStep - 1] }}</h2>
-      <span font-mono text-xs text-subtle>{{ currentStep }}/3</span>
+      <span tabular-nums text-xs text-subtle>{{ currentStep }}/3</span>
     </template>
 
     <CategoryGrid v-if="currentStep === 1" v-model="category" :options="categoryOptions" />
@@ -99,7 +99,7 @@ function close() {
           autocomplete="off"
           :value="formattedAmount"
           @input="handleAmountInput"
-          w-full max-w-60 bg-transparent text-5xl font-bold tracking-tight tabular text-fg text-center
+          w-full max-w-60 bg-transparent text-5xl font-bold tracking-tight tabular-nums text-fg text-center
           placeholder="0,00"
           @keydown.enter="nextStep"
         />

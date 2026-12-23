@@ -75,7 +75,7 @@ const byCategory = computed(() => {
             <div flex="~ col" gap-1.5>
               <span text-sm text-muted>Saldo disponível</span>
               <span
-                class="text-[44px] md:text-[56px]" leading-none font-bold tracking-tight tabular
+                class="text-[44px] md:text-[56px]" leading-none font-bold tracking-tight tabular-nums
                 :class="balance < 0 ? 'text-negative' : 'text-fg'"
               >{{ formatCurrency(balance) }}</span>
             </div>
@@ -91,15 +91,15 @@ const byCategory = computed(() => {
             <div grid grid-cols-2 md:grid-cols-3 gap-2>
               <div rounded-3.5 bg-raised px-3 py-2.5 flex="~ col" gap-0.5 min-w-0>
                 <span text-xs text-subtle truncate>Orçamento/dia</span>
-                <span font-mono text-sm font-semibold truncate>{{ formatCurrency(dailyAmount) }}</span>
+                <span tabular-nums text-sm font-semibold truncate>{{ formatCurrency(dailyAmount) }}</span>
               </div>
               <div rounded-3.5 bg-raised px-3 py-2.5 hidden md:flex flex-col gap-0.5 min-w-0>
                 <span text-xs text-subtle truncate>Média real</span>
-                <span font-mono text-sm font-semibold truncate>{{ formatCurrency(averagePerDay) }}</span>
+                <span tabular-nums text-sm font-semibold truncate>{{ formatCurrency(averagePerDay) }}</span>
               </div>
               <div rounded-3.5 bg-raised px-3 py-2.5 flex="~ col" gap-0.5 min-w-0>
                 <span text-xs text-subtle truncate>Gasto no mês</span>
-                <span font-mono text-sm font-semibold truncate>{{ formatCurrency(spent) }}</span>
+                <span tabular-nums text-sm font-semibold truncate>{{ formatCurrency(spent) }}</span>
               </div>
             </div>
           </section>
@@ -109,7 +109,7 @@ const byCategory = computed(() => {
             <div v-for="row in byCategory" :key="row.category" flex="~ col" gap-1.5>
               <div flex justify-between text-sm>
                 <span>{{ row.category }}</span>
-                <span font-mono text-muted>{{ formatCurrency(row.total) }}</span>
+                <span tabular-nums text-muted>{{ formatCurrency(row.total) }}</span>
               </div>
               <div h-1.5 rounded-full bg-track>
                 <div h-full rounded-full :style="{ width: row.width, background: row.color }" />

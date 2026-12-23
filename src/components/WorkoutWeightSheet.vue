@@ -45,7 +45,7 @@ function close() {
       inputmode="numeric"
       autocomplete="off"
       class="field"
-      font-mono
+      tabular-nums
       placeholder="Ex: 20"
       @keydown.enter="handleSave"
     />

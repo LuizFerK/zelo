@@ -37,7 +37,7 @@ const groups = computed(() => {
     <section v-for="group in groups" :key="group.key" flex="~ col" gap-2.5>
       <div flex items-center justify-between px-1>
         <h3 class="text-[15px]" m-0  font-semibold first-letter:uppercase>{{ group.label }}</h3>
-        <span class="text-[13px]" font-mono  text-subtle>{{ formatCurrency(-group.total) }}</span>
+        <span class="text-[13px]" tabular-nums  text-subtle>{{ formatCurrency(-group.total) }}</span>
       </div>
       <div class="card divide-white/5" overflow-hidden divide-y >
         <ExpenseRow v-for="expense in group.items" :key="expense.id" :expense="expense" />

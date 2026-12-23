@@ -145,7 +145,7 @@ watch(items, () => {
             flex-1 min-w-0 h-10 bg-transparent text-fg  placeholder-subtle
             :placeholder="`${addSheetTitle}… ${addPlaceholder.toLowerCase()}`"
           />
-          <span px-2 py-1 rounded-1.5 bg-raised font-mono text-xs text-subtle>Enter</span>
+          <span px-2 py-1 rounded-1.5 bg-raised tabular-nums text-xs text-subtle>Enter</span>
         </form>
 
         <div class="border-white/6"
@@ -156,7 +156,7 @@ watch(items, () => {
           <div flex-1 h-1.5 rounded-full bg-track overflow-hidden>
             <div h-full rounded-full bg-accent transition-all duration-300 :style="{ width: progress }" />
           </div>
-          <span font-mono text-sm font-semibold tabular>{{ doneCount }}/{{ items.length }}</span>
+          <span tabular-nums text-sm font-semibold>{{ doneCount }}/{{ items.length }}</span>
         </div>
       </div>
 

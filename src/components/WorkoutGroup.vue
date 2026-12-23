@@ -21,7 +21,7 @@ const doneCount = computed(() => props.group.exercises.filter(exercise => props.
   <section flex="~ col" gap-2.5 mb-6 md:mb-0>
     <div flex items-center justify-between>
       <h2 class="section-label">{{ group.name }}</h2>
-      <span font-mono text-xs text-subtle>{{ doneCount }}/{{ group.exercises.length }}</span>
+      <span tabular-nums text-xs text-subtle>{{ doneCount }}/{{ group.exercises.length }}</span>
     </div>
     <div class="card divide-white/5" overflow-hidden divide-y >
       <WorkoutExerciseItem

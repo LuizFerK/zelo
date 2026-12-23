@@ -19,8 +19,8 @@ defineEmits<{
   >
     <span class="text-[15px]"  leading-5 font-medium line-clamp-3>{{ capitalize(recipe.title) }}</span>
     <span v-if="recipe.calories || recipe.protein" flex flex-wrap gap-1.5>
-      <span v-if="recipe.calories" px-2 py-0.5 rounded-2 bg-raised font-mono text-xs text-muted>{{ recipe.calories }} kcal</span>
-      <span class="bg-accent/10" v-if="recipe.protein" px-2 py-0.5 rounded-2  font-mono text-xs text-accent>{{ recipe.protein }}g prot</span>
+      <span v-if="recipe.calories" px-2 py-0.5 rounded-2 bg-raised tabular-nums text-xs text-muted>{{ recipe.calories }} kcal</span>
+      <span class="bg-accent/10" v-if="recipe.protein" px-2 py-0.5 rounded-2  tabular-nums text-xs text-accent>{{ recipe.protein }}g prot</span>
     </span>
   </button>
 </template>

@@ -15,12 +15,13 @@ export default defineConfig({
     UnoCSS(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'splash/*.png'],
+      // Manifest icons are read by the OS at install time, never through the service worker
+      includeManifestIcons: false,
       workbox: {
         navigateFallback: '/index.html',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // Splash images are only read by iOS at install time; precaching them would bloat every update
-        globIgnores: ['splash/**'],
+        globIgnores: ['splash/**', 'pwa-*.png'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',

@@ -21,6 +21,6 @@ const time = computed(() => dayjs(toDate(props.expense.createdAt)).format('HH:mm
       <span class="text-[15px]"  font-medium truncate>{{ capitalize(expense.name) }}</span>
       <span class="md:text-[13px]" text-xs  text-subtle>{{ expense.category }} · {{ time }}</span>
     </span>
-    <span font-mono text-sm font-semibold text-negative whitespace-nowrap>{{ formatCurrency(-expense.amount) }}</span>
+    <span tabular-nums text-sm font-semibold text-negative whitespace-nowrap>{{ formatCurrency(-expense.amount) }}</span>
   </div>
 </template>

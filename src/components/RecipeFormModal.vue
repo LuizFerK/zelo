@@ -109,7 +109,7 @@ function close() {
         <ChevronLeft :size="22" />
       </button>
       <h2 m-0 text-xl font-semibold tracking-tight>{{ stepTitle }}</h2>
-      <span font-mono text-xs text-subtle>{{ currentStep }}/{{ totalSteps }}</span>
+      <span tabular-nums text-xs text-subtle>{{ currentStep }}/{{ totalSteps }}</span>
     </template>
 
     <CategoryGrid v-if="currentStep === 1" v-model="category" :options="categoryOptions" />
@@ -122,11 +122,11 @@ function close() {
       <div grid grid-cols-2 gap-3>
         <div>
           <label for="recipe-calories" text-sm text-muted mb-2 block>Calorias (kcal)</label>
-          <input id="recipe-calories" v-model.number="calories" type="number" inputmode="numeric" autocomplete="off" placeholder="Opcional" class="field" font-mono />
+          <input id="recipe-calories" v-model.number="calories" type="number" inputmode="numeric" autocomplete="off" placeholder="Opcional" class="field" tabular-nums />
         </div>
         <div>
           <label for="recipe-protein" text-sm text-muted mb-2 block>Proteínas (g)</label>
-          <input id="recipe-protein" v-model.number="protein" type="number" inputmode="numeric" autocomplete="off" placeholder="Opcional" class="field" font-mono />
+          <input id="recipe-protein" v-model.number="protein" type="number" inputmode="numeric" autocomplete="off" placeholder="Opcional" class="field" tabular-nums />
         </div>
       </div>
     </div>
@@ -146,7 +146,7 @@ function close() {
 
     <div v-if="currentStep === 4" flex="~ col" gap-2>
       <div v-for="(_, index) in steps" :key="index" flex gap-2 items-center>
-        <span w-6 h-6 rounded-full bg-raised grid place-items-center flex-shrink-0 font-mono text-xs text-accent>{{ index + 1 }}</span>
+        <span w-6 h-6 rounded-full bg-raised grid place-items-center flex-shrink-0 tabular-nums text-xs text-accent>{{ index + 1 }}</span>
         <input v-model="steps[index]" type="text" autocomplete="off" placeholder="Descreva a etapa" :aria-label="`Etapa ${index + 1}`" class="field" flex-1 min-w-0 />
         <button @click="removeStepRow(index)" w-11 h-11 grid place-items-center flex-shrink-0 rounded-xl text-faint hover:text-fg aria-label="Remover etapa">
           <Trash2 :size="18" />

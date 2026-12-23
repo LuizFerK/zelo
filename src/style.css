@@ -56,10 +56,6 @@ textarea {
   scrollbar-width: none;
 }
 
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -71,8 +67,4 @@ textarea {
 
 .scroll-pad {
   padding-bottom: calc(var(--dock-h) + 1.5rem);
-}
-
-.font-mono {
-  font-variant-numeric: tabular-nums;
 }
