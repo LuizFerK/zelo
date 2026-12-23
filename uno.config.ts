@@ -3,7 +3,11 @@ import { defineConfig, presetWind3, presetAttributify } from 'unocss'
 export default defineConfig({
   presets: [
     presetWind3(),
-    presetAttributify(),
+    presetAttributify({
+      // SVG presentation attributes share names with utilities: stroke-opacity="1" became 1% opacity
+      // and font-size="15" a 60px font. They are real SVG attributes, never utilities.
+      ignoreAttributes: ['fill', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-dasharray', 'font-size', 'font-weight', 'text-anchor', 'transform'],
+    }),
   ],
   theme: {
     fontFamily: {

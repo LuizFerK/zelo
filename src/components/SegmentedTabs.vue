@@ -15,7 +15,7 @@ const activeTab = defineModel<T>({ required: true })
       :aria-selected="activeTab === tab.id"
       @click="activeTab = tab.id"
       h-9 rounded-2.5 text-sm font-semibold transition-colors
-      :class="activeTab === tab.id ? 'bg-track text-fg' : 'text-subtle hover:text-fg'"
+      :class="activeTab === tab.id ? 'bg-accent text-ink' : 'text-subtle hover:text-fg'"
     >
       {{ tab.label }}
     </button>

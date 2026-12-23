@@ -33,9 +33,7 @@ const liters = (ml: number) => formatNumber(ml / 1000, { minimumFractionDigits: 
 <template>
   <section class="card" aria-label="Progresso do dia" p-4 md:p-5 flex="~ col" gap-4>
     <div flex items-center gap-4>
-      <ProgressRing :ratio="kcalRatio" :size="80" :stroke="7" :label="`${formatNumber(eaten.kcal)} de ${formatNumber(dietTargets.kcal)} kcal`" v-slot="{ center }">
-        <text :x="center" :y="center + 5" text-anchor="middle" fill="#F4F4F5" font-size="15" font-weight="650">{{ Math.round(kcalRatio * 100) }}%</text>
-      </ProgressRing>
+      <ProgressRing :ratio="kcalRatio" :size="80" :stroke="7" :label="`${formatNumber(eaten.kcal)} de ${formatNumber(dietTargets.kcal)} kcal`" :text="`${Math.round(kcalRatio * 100)}%`" />
       <div flex="~ col" min-w-0>
         <span class="text-[28px]" leading-8 font-semibold tracking-tight tabular-nums>{{ formatNumber(eaten.kcal) }}</span>
         <span text-sm text-subtle tabular-nums>de {{ formatNumber(dietTargets.kcal) }} kcal · faltam {{ formatNumber(kcalLeft) }}</span>
