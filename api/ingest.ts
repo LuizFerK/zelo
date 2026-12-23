@@ -106,30 +106,40 @@ export async function POST(request: Request): Promise<Response> {
   const id = dedupeId(payload, postedAt)
   const result = parseNotification(payload.title, payload.text)
 
+  // NOTE(LuizFerK): Every notification is kept for the first weeks, whatever the outcome, so the
+  // ignore rules can be tuned against real wording. Remove once the filters are settled.
+  const logEntry = {
+    package: payload.package,
+    title: payload.title,
+    text: payload.text,
+    postedAt: Timestamp.fromMillis(postedAt),
+    outcome: result.kind,
+    ...(result.kind === 'ignored' && { reason: result.reason }),
+    ...(result.kind === 'expense' && { expenseId: id })
+  }
+
   if (result.kind === 'ignored') {
     // Logs only the app and the rule, never the text, so Vercel logs show which apps are delivering
     console.log(`ignored ${payload.package}: ${result.reason}`)
+    await createOnce('ingestLog', id, logEntry)
     return json(200, { status: 'ignored', reason: result.reason })
   }
 
-  // Kept so the patterns can be tuned against real wording; only readable by the app's owner
   if (result.kind === 'unparsed') {
-    await createOnce('ingestUnparsed', id, {
-      package: payload.package,
-      title: payload.title,
-      text: payload.text,
-      postedAt: Timestamp.fromMillis(postedAt)
-    })
+    await createOnce('ingestLog', id, logEntry)
     return json(202, { status: 'unparsed' })
   }
 
-  const created = await createOnce('expenses', id, {
-    name: result.name,
-    category: result.category,
-    amount: result.amount,
-    createdAt: Timestamp.fromMillis(postedAt),
-    source: 'notification' satisfies Expense['source']
-  })
+  const [created] = await Promise.all([
+    createOnce('expenses', id, {
+      name: result.name,
+      category: result.category,
+      amount: result.amount,
+      createdAt: Timestamp.fromMillis(postedAt),
+      source: 'notification' satisfies Expense['source']
+    }),
+    createOnce('ingestLog', id, logEntry)
+  ])
 
   return json(created ? 201 : 200, { status: created ? 'created' : 'duplicate', id })
 }

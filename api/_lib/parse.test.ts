@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { categorize, parseAmount, parseNotification } from './parse'
 
 // NOTE(LuizFerK): Sample wording is plausible but not copied from real notifications yet.
-// Replace these with anonymized real ones as they show up in ingestUnparsed.
+// Replace these with anonymized real ones as they show up in ingestLog.
 
 describe('parseAmount', () => {
   test('handles thousands separators and cents', () => {

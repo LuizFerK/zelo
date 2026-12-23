@@ -1,7 +1,7 @@
 // Pure parsing of bank push notifications into expenses. No I/O here so it can be unit tested.
 //
 // NOTE(LuizFerK): The C6 and Caixa wording below is a tolerant guess, not verified against real
-// notifications. Anything that doesn't match lands in `ingestUnparsed` so the patterns can be tuned.
+// notifications. Every notification is kept in `ingestLog` so the patterns can be tuned.
 
 import type { Category } from '../../src/types'
 
