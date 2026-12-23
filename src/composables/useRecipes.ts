@@ -8,15 +8,13 @@ import {
   doc,
   serverTimestamp,
   query,
-  orderBy,
-  type DocumentData,
-  Query
+  orderBy
 } from 'firebase/firestore'
 import { capitalize, mealCategories } from '../utils'
 import type { Recipe, RecipeInput, MealCategory } from '../types'
+import { queueWrite, reportSnapshot } from './useSyncStatus'
 
 const recipes = ref<Recipe[]>([])
-const recipesRef = ref<Query<DocumentData, DocumentData> | null>(null)
 const loading = ref(true)
 
 // Singleton state
@@ -40,15 +38,15 @@ export function useRecipes() {
     return groups
   })
 
-  async function addRecipe(recipe: RecipeInput) {
-    await addDoc(collection(db, 'recipes'), {
+  function addRecipe(recipe: RecipeInput) {
+    queueWrite(addDoc(collection(db, 'recipes'), {
       ...normalizeRecipe(recipe),
       createdAt: serverTimestamp()
-    })
+    }))
   }
 
-  async function updateRecipe(id: string, recipe: RecipeInput) {
-    await updateDoc(doc(db, 'recipes', id), { ...normalizeRecipe(recipe) })
+  function updateRecipe(id: string, recipe: RecipeInput) {
+    queueWrite(updateDoc(doc(db, 'recipes', id), { ...normalizeRecipe(recipe) }))
   }
 
   return {
@@ -70,13 +68,13 @@ function normalizeRecipe(recipe: RecipeInput): RecipeInput {
 }
 
 function init() {
-  // Listen to recipes
-  recipesRef.value = query(collection(db, 'recipes'), orderBy('createdAt', 'desc'))
-  onSnapshot(recipesRef.value, (snapshot) => {
-    recipes.value = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
+  const recipesQuery = query(collection(db, 'recipes'), orderBy('createdAt', 'desc'))
+  onSnapshot(recipesQuery, { includeMetadataChanges: true }, snapshot => {
+    recipes.value = snapshot.docs.map(snap => ({
+      id: snap.id,
+      ...snap.data({ serverTimestamps: 'estimate' })
     } as Recipe))
     loading.value = false
+    reportSnapshot('recipes', snapshot)
   })
 }

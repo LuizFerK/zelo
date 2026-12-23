@@ -8,17 +8,16 @@ import {
   serverTimestamp,
   query,
   orderBy,
-  writeBatch,
-  type DocumentData,
-  Query
+  writeBatch
 } from 'firebase/firestore'
 import dayjs from 'dayjs'
 import type { Expense, ExpenseInput } from '../types'
-import { capitalize } from '../utils'
+import { capitalize, toDate } from '../utils'
+import { queueWrite, reportSnapshot } from './useSyncStatus'
 
 const expenses = ref<Expense[]>([])
-const expensesRef = ref<Query<DocumentData, DocumentData> | null>(null)
 const loading = ref(true)
+const dailyAmount = 74
 
 // Singleton state
 let initialized = false
@@ -29,31 +28,41 @@ export function useFinance() {
     initialized = true
   }
 
-  const dailyAmount = 74
+  const spent = computed(() => expenses.value.reduce((acc, expense) => acc + expense.amount, 0))
+  const balance = computed(() => dailyAmount * dayjs().date() - spent.value)
+  const averagePerDay = computed(() => spent.value / dayjs().date())
 
-  const balance = computed(() => {
-    const spent = expenses.value.reduce((acc, expense) => acc + expense.amount, 0)
-    const today = dayjs().date()
-    return dailyAmount * today - spent
+  const lastSevenDays = computed(() => {
+    const today = dayjs().startOf('day')
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = today.subtract(6 - index, 'day')
+      const total = expenses.value
+        .filter(expense => dayjs(toDate(expense.createdAt)).isSame(day, 'day'))
+        .reduce((acc, expense) => acc + expense.amount, 0)
+      return { date: day.toDate(), total, isToday: index === 6 }
+    })
   })
 
-  async function addExpense(expense: ExpenseInput) {
-    await addDoc(collection(db, 'expenses'), {
+  function addExpense(expense: ExpenseInput) {
+    queueWrite(addDoc(collection(db, 'expenses'), {
       ...expense,
       name: capitalize(expense.name),
       createdAt: serverTimestamp()
-    })
+    }))
   }
 
-  async function clearAll() {
+  function clearAll() {
     const batch = writeBatch(db)
     expenses.value.forEach(expense => batch.delete(doc(db, 'expenses', expense.id)))
-    await batch.commit()
+    queueWrite(batch.commit())
   }
 
   return {
     expenses,
     balance,
+    spent,
+    averagePerDay,
+    lastSevenDays,
     dailyAmount,
     loading,
     addExpense,
@@ -62,13 +71,13 @@ export function useFinance() {
 }
 
 function init() {
-  // Listen to expenses
-  expensesRef.value = query(collection(db, 'expenses'), orderBy('createdAt', 'desc'))
-  onSnapshot(expensesRef.value, (snapshot) => {
-    expenses.value = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
+  const expensesQuery = query(collection(db, 'expenses'), orderBy('createdAt', 'desc'))
+  onSnapshot(expensesQuery, { includeMetadataChanges: true }, snapshot => {
+    expenses.value = snapshot.docs.map(snap => ({
+      id: snap.id,
+      ...snap.data({ serverTimestamps: 'estimate' })
     } as Expense))
     loading.value = false
+    reportSnapshot('expenses', snapshot)
   })
 }

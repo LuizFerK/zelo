@@ -11,6 +11,7 @@ const tabs = [
 type TabId = typeof tabs[number]['id']
 
 const activeTab = ref<TabId>('personal')
+const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
 
 function useActiveList(id: TabId) {
   return tabs.find(tab => tab.id === id)!.useList
@@ -23,6 +24,7 @@ function useActiveList(id: TabId) {
     :key="activeTab"
     :use-list="useActiveList(activeTab)"
     title="Tarefas"
+    :eyebrow="today"
     add-sheet-title="Nova tarefa"
     add-placeholder="Ex: Lavar a louça"
     add-aria-label="Adicionar tarefa"
@@ -31,15 +33,15 @@ function useActiveList(id: TabId) {
     clear-confirm-text="Remover todas as tarefas?"
   >
     <template #title-extra>
-      <div flex bg="zinc-800/60" rounded-lg p-0.5 gap-0.5 role="tablist">
+      <div class="border-white/6" role="tablist" grid grid-cols-2 gap-1 p-1 md:w-60 bg-surface border  rounded-3.5>
         <button
           v-for="tab in tabs"
           :key="tab.id"
           role="tab"
           :aria-selected="activeTab === tab.id"
           @click="activeTab = tab.id"
-          px-2.5 py-1 rounded-md text-xs font-semibold transition-colors
-          :class="activeTab === tab.id ? 'bg-green-600 text-white' : 'text-gray-400 hover:text-gray-200'"
+          h-9 rounded-2.5 text-sm font-semibold transition-colors
+          :class="activeTab === tab.id ? 'bg-track text-fg' : 'text-subtle hover:text-fg'"
         >
           {{ tab.label }}
         </button>

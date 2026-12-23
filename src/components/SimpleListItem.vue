@@ -14,36 +14,38 @@ defineEmits<{
 </script>
 
 <template>
-  <div
+  <div class="border-white/5"
     :data-item-id="item.id"
-    flex items-center gap-3 rounded-2xl p-3 mb-3 md:mb-0
-    bg="zinc-800/60"
+    flex items-center gap-1 min-h-14 pl-1 pr-0.5 mb-2 md:mb-0 rounded-4 border  transition-colors
+    :class="item.completed ? 'bg-surface/50' : 'bg-surface'"
   >
+    <span class="drag-handle" w-6 h-11 grid place-items-center text-faint flex-shrink-0 select-none cursor-grab active:cursor-grabbing aria-hidden="true">
+      <GripVertical :size="16" />
+    </span>
+
     <button
       @click="$emit('toggle', item.id)"
-      w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors
-      :style="{
-        borderColor: item.completed ? '#22c55e' : '#ffffff40',
-        background: item.completed ? '#22c55e' : 'transparent'
-      }"
-      aria-label="Concluir item"
+      w-9 h-11 grid place-items-center flex-shrink-0
+      :aria-label="item.completed ? 'Desmarcar item' : 'Concluir item'"
+      :aria-pressed="item.completed"
     >
-      <Check v-if="item.completed" :size="14" color="white" />
+      <span
+        w-6 h-6 rounded-2 grid place-items-center transition-colors box-border
+        :class="item.completed ? 'bg-accent text-ink' : 'border-[1.5px] border-[#4A4A52]'"
+      >
+        <Check v-if="item.completed" :size="15" :stroke-width="3" />
+      </span>
     </button>
 
-    <span
-      flex-1 text-sm break-words
-      :class="item.completed ? 'text-gray-500 line-through' : 'text-gray-200'"
+    <span class="text-[15px]"
+      flex-1 min-w-0 py-2  leading-5 break-words
+      :class="item.completed ? 'text-done line-through' : 'text-fg'"
     >
       {{ capitalize(item.title) }}
     </span>
 
-    <button @click="$emit('remove', item.id)" text-gray-500 hover:text-white flex-shrink-0 aria-label="Remover item">
+    <button @click="$emit('remove', item.id)" w-11 h-11 grid place-items-center flex-shrink-0 rounded-xl text-faint hover:text-fg aria-label="Remover item">
       <Trash2 :size="18" />
     </button>
-
-    <span class="drag-handle" text-gray-500 flex-shrink-0 select-none cursor-grab active:cursor-grabbing>
-      <GripVertical :size="18" />
-    </span>
   </div>
 </template>

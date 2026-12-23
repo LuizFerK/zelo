@@ -1,15 +1,31 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick, type ComponentPublicInstance } from 'vue'
+import { ref, computed, onMounted, nextTick, type ComponentPublicInstance } from 'vue'
 import dayjs from 'dayjs'
 import { useRecipes } from '../composables/useRecipes'
 import RecipeSection from '../components/RecipeSection.vue'
 import RecipeDetailModal from '../components/RecipeDetailModal.vue'
 import RecipeFormModal from '../components/RecipeFormModal.vue'
-import { Plus } from 'lucide-vue-next'
+import PageHeader from '../components/PageHeader.vue'
+import { Plus, Search } from 'lucide-vue-next'
 import { mealCategories } from '../utils'
 import type { MealCategory, Recipe } from '../types'
 
 const { groupedRecipes } = useRecipes()
+
+const search = ref('')
+const activeCategory = ref<MealCategory>(currentMealCategory())
+
+const visibleRecipes = computed(() => {
+  const term = search.value.trim().toLowerCase()
+  if (!term) return groupedRecipes.value
+
+  return Object.fromEntries(
+    mealCategories.map(category => [
+      category,
+      groupedRecipes.value[category].filter(recipe => recipe.title.toLowerCase().includes(term))
+    ])
+  ) as Record<MealCategory, Recipe[]>
+})
 
 const sectionRefs: Record<string, HTMLElement | null> = {}
 
@@ -27,9 +43,15 @@ function currentMealCategory(): MealCategory {
   return 'Janta'
 }
 
+function jumpTo(category: MealCategory, behavior: ScrollBehavior = 'smooth') {
+  activeCategory.value = category
+  sectionRefs[category]?.scrollIntoView({ block: 'start', behavior })
+  document.querySelector(`[data-chip="${category}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior })
+}
+
 onMounted(async () => {
   await nextTick()
-  sectionRefs[currentMealCategory()]?.scrollIntoView({ block: 'start' })
+  jumpTo(activeCategory.value, 'auto')
 })
 
 const showForm = ref(false)
@@ -55,30 +77,50 @@ function openEditFromDetail() {
 </script>
 
 <template>
-  <div h-full flex="~ col" text-left>
-    <div flex="~ col" flex-1 min-h-0 w-full md:max-w-5xl md:mx-auto>
-      <header px-4 md:px-8 pt-8 pb-3 flex items-center justify-between>
-        <h1 text-lg font-bold text-gray-200>Livro de Receitas</h1>
-        <button
-          @click="openAdd"
-          w-10 h-10 rounded-full bg-green-600 hover:bg-green-700 text-white
-          flex items-center justify-center transition-all active:scale-95
-          aria-label="Adicionar prato"
-        >
-          <Plus :size="20" />
-        </button>
-      </header>
+  <div h-full flex="~ col">
+    <div max-w-5xl w-full mx-auto box-border class="page-x" pt-14 md:pt-10 pb-4 flex="~ col" gap-5>
+      <PageHeader eyebrow="Livro de receitas" title="Receitas">
+        <template #actions>
+          <label class="border-white/8 focus-within:border-accent/50" hidden md:flex items-center gap-2.5 h-11 w-64 box-border px-3.5 rounded-xl bg-surface border  text-subtle >
+            <Search :size="18" flex-shrink-0 />
+            <span sr-only>Buscar prato</span>
+            <input v-model="search" type="search" placeholder="Buscar prato" flex-1 min-w-0 bg-transparent text-fg text-sm placeholder-subtle />
+          </label>
+          <button @click="openAdd" class="btn-plus" md:hidden aria-label="Adicionar prato">
+            <Plus :size="20" :stroke-width="2.4" />
+          </button>
+          <button @click="openAdd" class="btn-primary" hidden md:flex>
+            <Plus :size="18" :stroke-width="2.4" />
+            Novo prato
+          </button>
+        </template>
+      </PageHeader>
 
-      <main flex-1 min-h-0 overflow-y-auto class="no-scrollbar" px-4 md:px-8 space-y-6 pb-6>
-        <div v-for="category in mealCategories" :key="category" :ref="setSectionRef(category)">
+      <div flex gap-2 overflow-x-auto class="no-scrollbar" -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap>
+        <button
+          v-for="category in mealCategories"
+          :key="category"
+          :data-chip="category"
+          @click="jumpTo(category)"
+          h-9 px-3.5 flex-shrink-0 rounded-full text-sm whitespace-nowrap border transition-colors
+          :class="activeCategory === category ? 'bg-fg border-fg text-ink font-semibold' : 'bg-surface border-white/8 text-muted font-medium hover:text-fg'"
+        >
+          {{ category }}
+        </button>
+      </div>
+    </div>
+
+    <main flex-1 min-h-0 overflow-y-auto class="no-scrollbar scroll-pad">
+      <div max-w-5xl mx-auto class="page-x" flex="~ col" gap-7 pt-2>
+        <div v-for="category in mealCategories" :key="category" :ref="setSectionRef(category)" scroll-mt-2>
           <RecipeSection
             :category="category"
-            :recipes="groupedRecipes[category]"
+            :recipes="visibleRecipes[category]"
             @select="openDetail"
           />
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
 
     <RecipeDetailModal v-model="showDetail" :recipe="selectedRecipe" @edit="openEditFromDetail" />
     <RecipeFormModal v-model="showForm" :recipe="editingRecipe" />

@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRecipes } from '../composables/useRecipes'
-import { ChevronLeft, Trash2 } from 'lucide-vue-next'
+import { ChevronLeft, Plus, Trash2 } from 'lucide-vue-next'
+import BaseSheet from './BaseSheet.vue'
+import CategoryGrid from './CategoryGrid.vue'
 import type { Ingredient, MealCategory, Recipe, RecipeInput } from '../types'
 import { mealCategoryIcons, mealCategories } from '../utils'
-import { useConfirmModal } from '../composables/useConfirmModal'
-
-const { alertModal } = useConfirmModal()
 
 const props = defineProps<{
   modelValue: boolean
@@ -23,6 +22,7 @@ const stepTitles = ['Categoria', 'Informações', 'Ingredientes', 'Modo de prepa
 const totalSteps = stepTitles.length
 const currentStep = ref(1)
 const stepTitle = computed(() => stepTitles[currentStep.value - 1])
+const categoryOptions = mealCategories.map(category => ({ value: category, ...mealCategoryIcons[category] }))
 
 const title = ref('')
 const category = ref<MealCategory | ''>('')
@@ -30,7 +30,6 @@ const ingredients = ref<Ingredient[]>([{ quantity: '', name: '' }])
 const steps = ref<string[]>([''])
 const calories = ref<number | undefined>(undefined)
 const protein = ref<number | undefined>(undefined)
-const loading = ref(false)
 
 watch([() => props.modelValue, () => props.recipe], ([open]) => {
   if (!open) return
@@ -78,32 +77,24 @@ function removeStepRow(index: number) {
   steps.value.splice(index, 1)
 }
 
-async function handleSave() {
+function handleSave() {
   if (!title.value || !category.value) return
 
-  loading.value = true
-  try {
-    const payload: RecipeInput = {
-      title: title.value,
-      category: category.value,
-      ingredients: ingredients.value.filter(ingredient => ingredient.name.trim()),
-      steps: steps.value.map(step => step.trim()).filter(step => step),
-      ...(calories.value ? { calories: calories.value } : {}),
-      ...(protein.value ? { protein: protein.value } : {})
-    }
-
-    if (props.recipe) {
-      await updateRecipe(props.recipe.id, payload)
-    } else {
-      await addRecipe(payload)
-    }
-    close()
-  } catch (e) {
-    console.error(e)
-    await alertModal('Erro ao salvar')
-  } finally {
-    loading.value = false
+  const payload: RecipeInput = {
+    title: title.value,
+    category: category.value,
+    ingredients: ingredients.value.filter(ingredient => ingredient.name.trim()),
+    steps: steps.value.map(step => step.trim()).filter(step => step),
+    ...(calories.value ? { calories: calories.value } : {}),
+    ...(protein.value ? { protein: protein.value } : {})
   }
+
+  if (props.recipe) {
+    updateRecipe(props.recipe.id, payload)
+  } else {
+    addRecipe(payload)
+  }
+  close()
 }
 
 function close() {
@@ -112,173 +103,72 @@ function close() {
 </script>
 
 <template>
-  <Transition name="modal">
-    <div v-if="modelValue" fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black-50 backdrop-blur-sm @click.self="close">
-      <div w-full h="5/6" bg-zinc-900 rounded-t-2xl sm:rounded-2xl p-6 shadow-xl class="modal-card flex flex-col sm:w-1/2 sm:max-w-lg">
+  <BaseSheet :model-value="modelValue" tall @update:model-value="close">
+    <template #title>
+      <button v-if="currentStep > 1" @click="backStep" w-9 h-9 -ml-2 grid place-items-center rounded-full text-muted hover:text-fg aria-label="Voltar">
+        <ChevronLeft :size="22" />
+      </button>
+      <h2 m-0 text-xl font-semibold tracking-tight>{{ stepTitle }}</h2>
+      <span font-mono text-xs text-subtle>{{ currentStep }}/{{ totalSteps }}</span>
+    </template>
 
-        <!-- Header -->
-        <div flex items-center justify-between mb-6>
-          <div flex items-center gap-2>
-            <button
-              v-if="currentStep > 1"
-              @click="backStep"
-              text-gray-400 hover:text-white transition-colors
-            >
-              <ChevronLeft :size="24" />
-            </button>
-            <h2 text-xl font-bold text-gray-200>{{ stepTitle }}</h2>
-          </div>
-          <button @click="close" text-sm text-gray-400 hover:text-white>Cancelar</button>
+    <CategoryGrid v-if="currentStep === 1" v-model="category" :options="categoryOptions" />
+
+    <div v-if="currentStep === 2" flex="~ col" gap-5>
+      <div>
+        <label for="recipe-title" text-sm text-muted mb-2 block>Nome do prato</label>
+        <input id="recipe-title" v-model="title" type="text" autocomplete="off" class="field" placeholder="Ex: Omelete de queijo" autofocus />
+      </div>
+      <div grid grid-cols-2 gap-3>
+        <div>
+          <label for="recipe-calories" text-sm text-muted mb-2 block>Calorias (kcal)</label>
+          <input id="recipe-calories" v-model.number="calories" type="number" inputmode="numeric" autocomplete="off" placeholder="Opcional" class="field" font-mono />
         </div>
-
-        <div flex-1 overflow-y-auto class="no-scrollbar">
-          <!-- Step 1: Category -->
-          <div v-if="currentStep === 1" grid grid-cols-3 gap-3>
-            <button
-              v-for="cat in mealCategories"
-              :key="cat"
-              @click="category = cat"
-              flex flex-col items-center justify-center aspect-square rounded-xl border-2 transition-all p-2
-              :style="{
-                background: category === cat ? mealCategoryIcons[cat].color : '#ffffff10',
-                color: category === cat ? '#09090b' : '#e5e7eb'
-              }"
-            >
-              <component :is="mealCategoryIcons[cat].icon" :color="cat === category ? '#09090b' : mealCategoryIcons[cat].color" transition-colors :size="32" mb-2 />
-              <span text-xs font-medium text-center>{{ cat }}</span>
-            </button>
-          </div>
-
-          <!-- Step 2: Basic info -->
-          <div v-if="currentStep === 2">
-            <label text-gray-400 text-sm mb-2 block>Nome do prato</label>
-            <input
-              v-model="title"
-              type="text"
-              autocomplete="off"
-              w-full bg-transparent border-b-2 border="white/20" py-3 mb-6 text-lg text-white placeholder-gray-500 outline-none transition-colors
-              placeholder="Ex: Omelete de queijo"
-              autofocus
-            />
-
-            <div flex gap-4>
-              <div flex-1>
-                <label text-gray-400 text-sm mb-2 block>Calorias (kcal)</label>
-                <input
-                  v-model.number="calories"
-                  type="number"
-                  inputmode="numeric"
-                  autocomplete="off"
-                  placeholder="Opcional"
-                  w-full bg-transparent border-b-2 border="white/20" py-2 text-sm text-white placeholder-gray-500 outline-none
-                />
-              </div>
-              <div flex-1>
-                <label text-gray-400 text-sm mb-2 block>Proteínas (g)</label>
-                <input
-                  v-model.number="protein"
-                  type="number"
-                  inputmode="numeric"
-                  autocomplete="off"
-                  placeholder="Opcional"
-                  w-full bg-transparent border-b-2 border="white/20" py-2 text-sm text-white placeholder-gray-500 outline-none
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 3: Ingredients -->
-          <div v-if="currentStep === 3">
-            <div flex items-center justify-between mb-2>
-              <label text-gray-400 text-sm>Ingredientes</label>
-              <button @click="addIngredientRow" text-sm text-green-500 font-medium>+ Adicionar</button>
-            </div>
-            <div v-for="(ingredient, index) in ingredients" :key="index" flex gap-2 mb-2>
-              <input
-                v-model="ingredient.quantity"
-                type="text"
-                autocomplete="off"
-                placeholder="Qtd."
-                w="1/4" bg-transparent border-b-2 border="white/20" py-2 text-sm text-white placeholder-gray-500 outline-none
-              />
-              <input
-                v-model="ingredient.name"
-                type="text"
-                autocomplete="off"
-                placeholder="Ingrediente"
-                flex-1 bg-transparent border-b-2 border="white/20" py-2 text-sm text-white placeholder-gray-500 outline-none
-              />
-              <button @click="removeIngredientRow(index)" text-gray-500 hover:text-white>
-                <Trash2 :size="18" />
-              </button>
-            </div>
-          </div>
-
-          <!-- Step 4: Steps -->
-          <div v-if="currentStep === 4">
-            <div flex items-center justify-between mb-2>
-              <label text-gray-400 text-sm>Modo de preparo</label>
-              <button @click="addStepRow" text-sm text-green-500 font-medium>+ Adicionar</button>
-            </div>
-            <div v-for="(_, index) in steps" :key="index" flex gap-2 mb-2 items-center>
-              <span text-gray-500 text-sm>{{ index + 1 }}.</span>
-              <input
-                v-model="steps[index]"
-                type="text"
-                autocomplete="off"
-                placeholder="Descreva a etapa"
-                flex-1 bg-transparent border-b-2 border="white/20" py-2 text-sm text-white placeholder-gray-500 outline-none
-              />
-              <button @click="removeStepRow(index)" text-gray-500 hover:text-white>
-                <Trash2 :size="18" />
-              </button>
-            </div>
-          </div>
+        <div>
+          <label for="recipe-protein" text-sm text-muted mb-2 block>Proteínas (g)</label>
+          <input id="recipe-protein" v-model.number="protein" type="number" inputmode="numeric" autocomplete="off" placeholder="Opcional" class="field" font-mono />
         </div>
-
-        <!-- Footer Actions -->
-        <div mt-6>
-          <button
-            v-if="currentStep < totalSteps"
-            @click="nextStep"
-            w-full py-3.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold text-lg shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all
-            :disabled="(currentStep === 1 && !category) || (currentStep === 2 && !title)"
-          >
-            Próximo
-          </button>
-          <button
-            v-else
-            @click="handleSave"
-            w-full py-3.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold text-lg shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all
-            :disabled="loading || !title || !category"
-          >
-            {{ loading ? 'Salvando...' : 'Salvar' }}
-          </button>
-        </div>
-
       </div>
     </div>
-  </Transition>
+
+    <div v-if="currentStep === 3" flex="~ col" gap-2>
+      <div v-for="(ingredient, index) in ingredients" :key="index" flex gap-2 items-center>
+        <input v-model="ingredient.quantity" type="text" autocomplete="off" placeholder="Qtd." aria-label="Quantidade" class="field" w-24 flex-shrink-0 />
+        <input v-model="ingredient.name" type="text" autocomplete="off" placeholder="Ingrediente" aria-label="Ingrediente" class="field" flex-1 min-w-0 />
+        <button @click="removeIngredientRow(index)" w-11 h-11 grid place-items-center flex-shrink-0 rounded-xl text-faint hover:text-fg aria-label="Remover ingrediente">
+          <Trash2 :size="18" />
+        </button>
+      </div>
+      <button @click="addIngredientRow" class="btn-ghost" self-start flex items-center gap-1.5 text-accent mt-1>
+        <Plus :size="16" /> Ingrediente
+      </button>
+    </div>
+
+    <div v-if="currentStep === 4" flex="~ col" gap-2>
+      <div v-for="(_, index) in steps" :key="index" flex gap-2 items-center>
+        <span w-6 h-6 rounded-full bg-raised grid place-items-center flex-shrink-0 font-mono text-xs text-accent>{{ index + 1 }}</span>
+        <input v-model="steps[index]" type="text" autocomplete="off" placeholder="Descreva a etapa" :aria-label="`Etapa ${index + 1}`" class="field" flex-1 min-w-0 />
+        <button @click="removeStepRow(index)" w-11 h-11 grid place-items-center flex-shrink-0 rounded-xl text-faint hover:text-fg aria-label="Remover etapa">
+          <Trash2 :size="18" />
+        </button>
+      </div>
+      <button @click="addStepRow" class="btn-ghost" self-start flex items-center gap-1.5 text-accent mt-1>
+        <Plus :size="16" /> Etapa
+      </button>
+    </div>
+
+    <template #footer>
+      <button
+        v-if="currentStep < totalSteps"
+        @click="nextStep"
+        class="btn-primary" w-full h-12 text-base
+        :disabled="(currentStep === 1 && !category) || (currentStep === 2 && !title)"
+      >
+        Próximo
+      </button>
+      <button v-else @click="handleSave" class="btn-primary" w-full h-12 text-base :disabled="!title || !category">
+        Salvar
+      </button>
+    </template>
+  </BaseSheet>
 </template>
-
-<style scoped>
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .modal-card,
-.modal-leave-active .modal-card {
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.modal-enter-from .modal-card,
-.modal-leave-to .modal-card {
-  transform: translateY(100%);
-}
-</style>

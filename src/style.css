@@ -1,61 +1,43 @@
 :root {
-  font-family: 'Poppins', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;
+  letter-spacing: -0.01em;
 
   color-scheme: dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #09090b;
+  color: #F4F4F5;
+  background-color: #0A0A0C;
 
-  --bottom-nav-h: calc(4rem + env(safe-area-inset-bottom));
+  --dock-h: calc(6.5rem + env(safe-area-inset-bottom));
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (min-width: 768px) {
   :root {
-    --bottom-nav-h: 0px;
+    --dock-h: 0px;
   }
 }
 
-a {
-  font-weight: 500;
-  color: #22c55e;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #16a34a;
-}
-
 body {
-  background-color: #09090b;
+  background-color: #0A0A0C;
   margin: 0;
-  display: flex;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
 button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-size: 1em;
-  font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.25s;
 }
 
-input {
+input,
+textarea {
+  font-family: inherit;
   outline: none !important;
 }
 
@@ -71,4 +53,21 @@ input {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.scroll-pad {
+  padding-bottom: calc(var(--dock-h) + 1.5rem);
 }

@@ -7,6 +7,7 @@ import { useShoppingList } from '../composables/useSimpleList'
   <SimpleListView
     :use-list="useShoppingList"
     title="Mercado"
+    eyebrow="Lista de compras"
     add-sheet-title="Novo item"
     add-placeholder="Ex: Leite"
     add-aria-label="Adicionar item"

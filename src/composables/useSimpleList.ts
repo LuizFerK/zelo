@@ -3,25 +3,21 @@ import { db } from '../firebase'
 import {
   collection,
   onSnapshot,
-  addDoc,
-  deleteDoc,
   doc,
   writeBatch,
   serverTimestamp,
   query,
-  orderBy,
-  type DocumentData,
-  Query
+  orderBy
 } from 'firebase/firestore'
 import type { ListItem } from '../types'
 import { capitalize } from '../utils'
+import { queueWrite, reportSnapshot } from './useSyncStatus'
 
 // Shared behavior behind Tarefas (Pessoal/Trabalho)/Mercado: a checkable, reorderable, Firestore-backed
 // list. Each collection gets its own singleton store (mirrors useFinance/useRecipes'
 // module-level singleton pattern, just parameterized by collection name).
 export function createSimpleListStore(collectionName: string) {
   const items = ref<ListItem[]>([])
-  const itemsRef = ref<Query<DocumentData, DocumentData> | null>(null)
   const loading = ref(true)
 
   let initialized = false
@@ -32,32 +28,36 @@ export function createSimpleListStore(collectionName: string) {
       initialized = true
     }
 
-    async function addItem(title: string) {
-      // Snapshot before the write — onSnapshot can update items.value while addDoc is in flight
-      const before = [...items.value]
+    function addItem(title: string) {
+      // The id is generated locally so the insert and the reorder go out as one batch,
+      // which also works offline where nothing round-trips to the server.
+      const newRef = doc(collection(db, collectionName))
+      const batch = writeBatch(db)
 
-      const newDoc = await addDoc(collection(db, collectionName), {
+      batch.set(newRef, {
         title: capitalize(title),
         completed: false,
         order: 0,
         createdAt: serverTimestamp()
       })
+      items.value.forEach((item, index) => {
+        batch.update(doc(db, collectionName, item.id), { order: index + 1 })
+      })
 
-      // New items land at the top of the list
-      const list = [{ id: newDoc.id, completed: false } as ListItem, ...before]
-
-      await persistOrder(list)
+      queueWrite(batch.commit())
     }
 
-    async function removeItem(id: string) {
-      await deleteDoc(doc(db, collectionName, id))
+    function removeItem(id: string) {
+      const batch = writeBatch(db)
+      batch.delete(doc(db, collectionName, id))
+      queueWrite(batch.commit())
     }
 
-    async function clearAll(onlyCompleted = false) {
+    function clearAll(onlyCompleted = false) {
       const targets = onlyCompleted ? items.value.filter(item => item.completed) : items.value
       const batch = writeBatch(db)
       targets.forEach(item => batch.delete(doc(db, collectionName, item.id)))
-      await batch.commit()
+      queueWrite(batch.commit())
     }
 
     function toggleItem(id: string) {
@@ -77,15 +77,15 @@ export function createSimpleListStore(collectionName: string) {
       // Apply the reorder locally right away — the move animation depends on this
       // happening synchronously, not after Firestore's round-trip confirms it.
       items.value = reordered
-      persistOrder(reordered).catch(console.error)
+      persistOrder(reordered)
     }
 
-    async function reorderItems(orderedIds: string[]) {
+    function reorderItems(orderedIds: string[]) {
       const list = orderedIds
         .map(id => items.value.find(item => item.id === id))
         .filter((item): item is ListItem => !!item)
 
-      await persistOrder(list)
+      persistOrder(list)
     }
 
     return {
@@ -99,22 +99,23 @@ export function createSimpleListStore(collectionName: string) {
     }
   }
 
-  async function persistOrder(list: ListItem[]) {
+  function persistOrder(list: ListItem[]) {
     const batch = writeBatch(db)
     list.forEach((item, index) => {
       batch.update(doc(db, collectionName, item.id), { order: index, completed: item.completed })
     })
-    await batch.commit()
+    queueWrite(batch.commit())
   }
 
   function init() {
-    itemsRef.value = query(collection(db, collectionName), orderBy('order', 'asc'))
-    onSnapshot(itemsRef.value, (snapshot) => {
-      items.value = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
+    const itemsQuery = query(collection(db, collectionName), orderBy('order', 'asc'))
+    onSnapshot(itemsQuery, { includeMetadataChanges: true }, snapshot => {
+      items.value = snapshot.docs.map(snap => ({
+        id: snap.id,
+        ...snap.data({ serverTimestamps: 'estimate' })
       } as ListItem))
       loading.value = false
+      reportSnapshot(collectionName, snapshot)
     })
   }
 

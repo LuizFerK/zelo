@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { db } from '../firebase'
 import { doc, onSnapshot, setDoc } from 'firebase/firestore'
+import { queueWrite, reportSnapshot } from './useSyncStatus'
 
 const progressRef = doc(db, 'workoutProgress', 'state')
 const completed = ref<Record<string, boolean>>({})
@@ -18,20 +19,20 @@ export function useWorkoutProgress() {
   function toggleExercise(id: string) {
     const next = { ...completed.value, [id]: !completed.value[id] }
     completed.value = next
-    setDoc(progressRef, { completed: next }, { merge: true }).catch(console.error)
+    queueWrite(setDoc(progressRef, { completed: next }, { merge: true }))
   }
 
   function resetExercises(ids: string[]) {
     const next = { ...completed.value }
     ids.forEach(id => { next[id] = false })
     completed.value = next
-    setDoc(progressRef, { completed: next }, { merge: true }).catch(console.error)
+    queueWrite(setDoc(progressRef, { completed: next }, { merge: true }))
   }
 
   function setWeight(id: string, weight: number) {
     const next = { ...weights.value, [id]: weight }
     weights.value = next
-    setDoc(progressRef, { weights: next }, { merge: true }).catch(console.error)
+    queueWrite(setDoc(progressRef, { weights: next }, { merge: true }))
   }
 
   return {
@@ -45,9 +46,10 @@ export function useWorkoutProgress() {
 }
 
 function init() {
-  onSnapshot(progressRef, snapshot => {
+  onSnapshot(progressRef, { includeMetadataChanges: true }, snapshot => {
     completed.value = (snapshot.data()?.completed as Record<string, boolean>) || {}
     weights.value = (snapshot.data()?.weights as Record<string, number>) || {}
     loading.value = false
+    reportSnapshot('workoutProgress', snapshot)
   })
 }

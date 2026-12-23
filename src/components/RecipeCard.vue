@@ -2,7 +2,7 @@
 import type { Recipe } from '../types'
 import { capitalize } from '../utils'
 
-const props = defineProps<{
+defineProps<{
   recipe: Recipe
 }>()
 
@@ -14,16 +14,13 @@ defineEmits<{
 <template>
   <button
     @click="$emit('select', recipe)"
-    w-40 md:w-full flex-shrink-0 md:flex-shrink text-left rounded-3xl p-4 select-none
-    bg="zinc-800/60" shadow-sm flex="~ col" gap-1
+    w-42 md:w-full flex-shrink-0 min-h-33 box-border p-4 text-left select-none
+    class="card" rounded-5.5 flex="~ col" justify-between gap-6 transition-colors hover:bg-raised
   >
-    <h3 font-semibold text-gray-200 text-sm overflow-hidden text-ellipsis whitespace-nowrap>
-      {{ capitalize(recipe.title) }}
-    </h3>
-    <p v-if="recipe.calories || recipe.protein" text-xs text-gray-400>
-      <span v-if="recipe.calories">{{ recipe.calories }}kcal</span>
-      <span v-if="recipe.calories && recipe.protein"> · </span>
-      <span v-if="recipe.protein">{{ recipe.protein }}g prot</span>
-    </p>
+    <span class="text-[15px]"  leading-5 font-medium line-clamp-3>{{ capitalize(recipe.title) }}</span>
+    <span v-if="recipe.calories || recipe.protein" flex flex-wrap gap-1.5>
+      <span v-if="recipe.calories" px-2 py-0.5 rounded-2 bg-raised font-mono text-xs text-muted>{{ recipe.calories }} kcal</span>
+      <span class="bg-accent/10" v-if="recipe.protein" px-2 py-0.5 rounded-2  font-mono text-xs text-accent>{{ recipe.protein }}g prot</span>
+    </span>
   </button>
 </template>
