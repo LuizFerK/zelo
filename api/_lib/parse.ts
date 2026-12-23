@@ -18,7 +18,9 @@ const INSTALLMENT_VALUE_RE = new RegExp(String.raw`(\d{1,2})\s?x\s+de\s+${MONEY}
 const INSTALLMENT_COUNT_RE = /\b(\d{1,2})\s?(?:x\b|parcelas)/i
 const MERCHANT_AFTER_RE = new RegExp(String.raw`${MONEY}\s+(?:aprovad[ao]\s+)?(?:em|no|na|-)\s+(.+)$`, 'i')
 const MERCHANT_BEFORE_RE = new RegExp(String.raw`(?:compra|pagamento)(?:\s+aprovad[ao])?(?:\s+no\s+(?:cr[ée]dito|d[ée]bito))?\s+(?:em|no|na)\s+(.+?)\s+(?:no valor de|valor|de)\s+${MONEY}`, 'i')
-const PIX_RECIPIENT_RE = /\b(?:para|destinat[áa]rio:?|favorecido:?|recebedor:?)\s+(.+)$/i
+// The greedy prefix anchors on the last label: Caixa writes "para o(a) BCO C6 S.A., no valor de R$4,23 para FULANO",
+// where the first "para" names the bank and the last one the recipient
+const PIX_RECIPIENT_RE = /^.*\b(?:para|destinat[áa]rio:?|favorecido:?|recebedor:?)\s+(?:o\(a\)\s+)?(.+)$/i
 
 // Money coming in, card bill payments, declines and security messages are never expenses.
 // The Caixa mortgage installment is a fixed monthly cost outside the daily budget.
@@ -60,10 +62,27 @@ export function categorize(name: string): Category {
   return CATEGORY_RULES.find(rule => rule.pattern.test(name))?.category ?? 'Outros'
 }
 
+// Portuguese connectives stay lowercase in names ("Joao da Silva"), except as the first word
+const LOWERCASE_WORDS = new Set(['de', 'da', 'do', 'das', 'dos', 'e'])
+const BRAND_NAMES: Record<string, string> = { ifood: 'iFood', blablacar: 'BlaBlaCar', mcdonalds: "McDonald's" }
+// Payment processors prefix the merchant on card statements: "MP*LOJA", "PAG*LOJA", "IFD*RESTAURANTE"
+const PROCESSOR_PREFIX_RE = /^(?:mp|mercadopago|pag|pagseguro|pg|ec|ifd|iz|sumup|picpay|ppro|dl|ebanx|paypal)\s*\*\s*/i
+
 function titleCase(text: string): string {
   return text
     .toLowerCase()
-    .replace(/(^|[\s/*-])(\p{L})/gu, (_, sep: string, letter: string) => sep + letter.toUpperCase())
+    .split(' ')
+    .map((word, index) => {
+      if (BRAND_NAMES[word]) return BRAND_NAMES[word]
+      if (index > 0 && LOWERCASE_WORDS.has(word)) return word
+      return word.replace(/(^|[/-])(\p{L})/gu, (_, sep: string, letter: string) => sep + letter.toUpperCase())
+    })
+    .join(' ')
+}
+
+// Display name for the expense list: no processor prefix, no asterisks, single spaces, readable casing
+function displayName(name: string): string {
+  return titleCase(normalizeText(name.replace(PROCESSOR_PREFIX_RE, '').replace(/\*/g, ' ')))
 }
 
 function cleanName(raw: string | undefined): string | undefined {
@@ -120,7 +139,12 @@ export function parseNotification(title: string, body: string): ParseResult {
 
   if (PIX_PATTERN.test(text)) {
     const name = findPixRecipient(body) ?? findPixRecipient(text)
-    return { kind: 'expense', name: name ? titleCase(name) : 'Pix', amount: total, category: name ? categorize(name) : 'Outros' }
+    return {
+      kind: 'expense',
+      name: name ? `Pix para ${displayName(name)}` : 'Pix',
+      amount: total,
+      category: name ? categorize(name) : 'Outros'
+    }
   }
 
   if (CARD_PATTERN.test(text)) {
@@ -128,7 +152,7 @@ export function parseNotification(title: string, body: string): ParseResult {
     const name = findCardMerchant(body) ?? findCardMerchant(text)
     return {
       kind: 'expense',
-      name: name ? titleCase(name) : 'Compra no cartão',
+      name: name ? displayName(name) : 'Compra no cartão',
       amount: installmentAmount(total, installments),
       category: name ? categorize(name) : 'Outros'
     }

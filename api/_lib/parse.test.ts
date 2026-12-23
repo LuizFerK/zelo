@@ -23,7 +23,7 @@ describe('card purchases', () => {
 
   test('merchant before the amount', () => {
     const result = parseNotification('C6 Bank', 'Compra no crédito em IFOOD *RESTAURANTE no valor de R$ 62,30')
-    expect(result).toMatchObject({ kind: 'expense', name: 'Ifood *Restaurante', amount: 62.3, category: 'Delivery' })
+    expect(result).toMatchObject({ kind: 'expense', name: 'iFood Restaurante', amount: 62.3, category: 'Delivery' })
   })
 
   test('uber eats is delivery, uber is a ride', () => {
@@ -45,6 +45,10 @@ describe('card purchases', () => {
     expect(result).toMatchObject({ kind: 'expense', amount: 125, name: 'Loja Abc' })
   })
 
+  test('drops the payment processor prefix', () => {
+    expect(parseNotification('Compra aprovada', 'Compra de R$ 30,00 aprovada em MP*LOJA DO ZE')).toMatchObject({ name: 'Loja do Ze', amount: 30 })
+  })
+
   test('falls back to a generic name', () => {
     expect(parseNotification('Cartão de crédito', 'Compra aprovada: R$ 12,00')).toMatchObject({ kind: 'expense', name: 'Compra no cartão', category: 'Outros' })
   })
@@ -54,19 +58,34 @@ describe('pix', () => {
   test('recipient after "para"', () => {
     expect(parseNotification('Pix enviado', 'Você enviou um Pix de R$ 50,00 para JOAO DA SILVA')).toEqual({
       kind: 'expense',
-      name: 'Joao Da Silva',
+      name: 'Pix para Joao da Silva',
       amount: 50,
       category: 'Outros'
     })
   })
 
   test('drops the masked CPF after the recipient', () => {
-    expect(parseNotification('Pix enviado', 'Você enviou um Pix de R$ 10,00 para MARIA SOUZA, CPF ***.123.456-**')).toMatchObject({ name: 'Maria Souza', amount: 10 })
+    expect(parseNotification('Pix enviado', 'Você enviou um Pix de R$ 10,00 para MARIA SOUZA, CPF ***.123.456-**')).toMatchObject({ name: 'Pix para Maria Souza', amount: 10 })
+  })
+
+  test('real C6 wording', () => {
+    expect(parseNotification('Você enviou um Pix', 'Pix enviado no valor de R$ 2,00, para MARIA SOUZA, CPF ***.123.456-**, em 23/12/2026.'))
+      .toEqual({ kind: 'expense', name: 'Pix para Maria Souza', amount: 2, category: 'Outros' })
+  })
+
+  test('real Caixa wording names the bank before the recipient', () => {
+    expect(parseNotification('Pix CAIXA', 'Pix enviado com sucesso para o(a) BCO C6 S.A., no valor de R$4,23 para MARIA SOUZA.'))
+      .toEqual({ kind: 'expense', name: 'Pix para Maria Souza', amount: 4.23, category: 'Outros' })
+  })
+
+  test('incoming Pix from both banks is ignored', () => {
+    expect(parseNotification('Você recebeu um Pix', 'Pix recebido no valor de R$ 4,23 de MARIA SOUZA, CPF ***.123.456-**, em 23/12/2026.')).toMatchObject({ kind: 'ignored' })
+    expect(parseNotification('Pix CAIXA', 'Pix recebido com sucesso do(a) BCO C6 S.A., no valor de R$2,00 do(a) MARIA SOUZA - XXX.123.456-XX. .')).toMatchObject({ kind: 'ignored' })
   })
 
   test('recipient after a label', () => {
     const result = parseNotification('Pix realizado', 'Pix enviado com sucesso. Valor: R$ 20,00. Destinatário: DROGARIA CENTRAL')
-    expect(result).toMatchObject({ kind: 'expense', name: 'Drogaria Central', amount: 20, category: 'Farmácia' })
+    expect(result).toMatchObject({ kind: 'expense', name: 'Pix para Drogaria Central', amount: 20, category: 'Farmácia' })
   })
 })
 
