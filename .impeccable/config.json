@@ -11,6 +11,12 @@
         ],
         "createdAt": "2026-09-15T23:56:33.634Z",
         "reason": "false positive: text-gray-400 only applies to the unselected-tab ternary branch, which has no colored background (parent bg is zinc-800/60); the branch with the green bg already uses text-white"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-23T04:58:34.215Z",
+        "reason": "user confirmed: approved the Zelo redesign canvas typeset in Geist ('ficou ótimo') before implementation"
       }
     ]
   }
