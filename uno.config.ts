@@ -7,8 +7,8 @@ export default defineConfig({
   ],
   theme: {
     fontFamily: {
-      sans: 'Geist, system-ui, -apple-system, sans-serif',
-      mono: '"Geist Mono", ui-monospace, monospace',
+      sans: '"Bricolage Grotesque", system-ui, -apple-system, sans-serif',
+      mono: '"Bricolage Grotesque", ui-monospace, monospace',
     },
     colors: {
       ink: '#0A0A0C',

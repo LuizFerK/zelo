@@ -99,7 +99,7 @@ function close() {
           autocomplete="off"
           :value="formattedAmount"
           @input="handleAmountInput"
-          w-full max-w-60 bg-transparent text-5xl font-semibold tracking-tighter tabular text-fg text-center
+          w-full max-w-60 bg-transparent text-5xl font-bold tracking-tight tabular text-fg text-center
           placeholder="0,00"
           @keydown.enter="nextStep"
         />

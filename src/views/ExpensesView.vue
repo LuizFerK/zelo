@@ -75,7 +75,7 @@ const byCategory = computed(() => {
             <div flex="~ col" gap-1.5>
               <span text-sm text-muted>Saldo disponível</span>
               <span
-                class="text-[44px] md:text-[56px]" leading-none font-semibold tracking-tighter tabular
+                class="text-[44px] md:text-[56px]" leading-none font-bold tracking-tight tabular
                 :class="balance < 0 ? 'text-negative' : 'text-fg'"
               >{{ formatCurrency(balance) }}</span>
             </div>
