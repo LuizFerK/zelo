@@ -53,13 +53,10 @@ export default defineConfig({
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'maskable-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: 'maskable-256x256.png', sizes: '256x256', type: 'image/png', purpose: 'maskable' },
-          // NOTE(LuizFerK): Chrome picks the smallest maskable icon at or above each ideal size: the launcher
-          // (83dp, ~228px on a 2.75x screen) lands on the lime tiles above, while the larger splash ideal lands
-          // here. Android 12+ masks the splash icon and draws a faint seam at the mask edge, so this one is the
-          // glyph on transparent instead. Screens above ~3x would pick this for the launcher too.
-          { src: 'splash-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          // NOTE(LuizFerK): Android uses this one tile for both the launcher and the launch splash. Shipping it
+          // larger than any on-screen size keeps the splash downscaling it: upscaling a small tile blurs the glyph
+          // and leaves a faint dark seam along its edge against the matching background_color.
+          { src: 'maskable-1024x1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })
