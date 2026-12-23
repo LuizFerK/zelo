@@ -10,11 +10,13 @@
     "db": "bun scripts/db.ts"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
     "@unocss/reset": "^66.7.5",
     "@vueuse/core": "^14.3.0",
     "dayjs": "^1.11.21",
     "firebase": "^12.16.0",
     "firebase-admin": "^14.7.0",
+    "google-auth-library": "^11.4.1",
     "lucide-vue-next": "^0.562.0",
     "sortablejs": "^1.15.7",
     "unocss": "^66.7.5",

@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
-import { initializeFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore'
+import { Firestore, Timestamp } from '@google-cloud/firestore'
+import { JWT } from 'google-auth-library'
 import type { Expense } from '../src/types'
 import { normalizeText, parseNotification } from './_lib/parse.js'
 
@@ -22,12 +22,21 @@ interface IngestPayload {
 let firestore: Firestore | undefined
 
 // REST instead of gRPC: this function sees a few requests a day, so nearly every call is a cold
-// start and the gRPC channel setup would dominate it
+// start and the gRPC channel setup would dominate it.
+// Built without firebase-admin because it hands the service account to google-auth-library as the
+// deprecated `credentials` option, which logs a warning on every cold start; a JWT client does not.
 function db(): Firestore {
   if (!firestore) {
     const serviceAccount = JSON.parse(Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT ?? '', 'base64').toString('utf8'))
-    const app = getApps()[0] ?? initializeApp({ credential: cert(serviceAccount) })
-    firestore = initializeFirestore(app, { preferRest: true })
+    firestore = new Firestore({
+      projectId: serviceAccount.project_id,
+      preferRest: true,
+      auth: new JWT({
+        email: serviceAccount.client_email,
+        key: serviceAccount.private_key,
+        scopes: ['https://www.googleapis.com/auth/datastore']
+      })
+    })
   }
   return firestore
 }
