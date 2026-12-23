@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import dayjs from 'dayjs'
+import { Zap } from 'lucide-vue-next'
 import type { Expense } from '../types'
 import { capitalize, categories, formatCurrency, toDate } from '../utils'
 
@@ -19,7 +20,10 @@ const time = computed(() => dayjs(toDate(props.expense.createdAt)).format('HH:mm
     </span>
     <span flex-1 min-w-0 flex="~ col" gap-0.5>
       <span class="text-[15px]"  font-medium truncate>{{ capitalize(expense.name) }}</span>
-      <span class="md:text-[13px]" text-xs  text-subtle>{{ expense.category }} · {{ time }}</span>
+      <span class="md:text-[13px]" text-xs text-subtle flex items-center gap-1>
+        {{ expense.category }} · {{ time }}
+        <Zap v-if="expense.source === 'notification'" :size="12" aria-label="Importado automaticamente" />
+      </span>
     </span>
     <span tabular-nums text-sm font-semibold text-negative whitespace-nowrap>{{ formatCurrency(-expense.amount) }}</span>
   </div>

@@ -19,6 +19,7 @@ export default defineConfig({
       includeManifestIcons: false,
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // Splash images are only read by iOS at install time; precaching them would bloat every update
         globIgnores: ['splash/**', 'pwa-*.png'],

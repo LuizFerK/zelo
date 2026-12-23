@@ -19,6 +19,8 @@ export interface Expense {
   category: Category
   amount: number
   createdAt: Timestamp
+  // Set only on expenses imported from bank notifications; manual ones have no source
+  source?: 'notification'
 }
 
 export interface ExpenseInput {

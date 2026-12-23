@@ -13,6 +13,7 @@
     "@vueuse/core": "^14.3.0",
     "dayjs": "^1.11.21",
     "firebase": "^12.16.0",
+    "firebase-admin": "^14.7.0",
     "lucide-vue-next": "^0.562.0",
     "sortablejs": "^1.15.7",
     "unocss": "^66.7.5",
