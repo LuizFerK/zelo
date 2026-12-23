@@ -4,10 +4,10 @@
 //   bun run db get <collection>/<docId>
 //   bun run db update <collection>/<docId> '<json>' [--apply]   merges fields into an existing doc
 //   bun run db create <collection> '<json>' [--apply]           adds a doc with a generated id
+//   bun run db delete <collection>/<docId> [--apply]            removes a doc
 //
-// Writes are a dry run unless --apply is passed: they print the fields that would change.
-// Every applied write first saves the previous document under BACKUP_DIR so it can be restored.
-// There is deliberately no delete command.
+// Writes are a dry run unless --apply is passed: they print what would change or be removed.
+// Every applied update or delete first saves the previous document under BACKUP_DIR so it can be restored.
 //
 // The service account key lives outside the repo (the repo is public).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -23,7 +23,8 @@ const USAGE = `Usage:
   db list <collection> [limit]
   db get <collection>/<docId>
   db update <collection>/<docId> '<json>' [--apply]
-  db create <collection> '<json>' [--apply]`
+  db create <collection> '<json>' [--apply]
+  db delete <collection>/<docId> [--apply]`
 
 function fail(message: string): never {
   console.error(message)
@@ -100,13 +101,27 @@ async function create(collection: string, fields: Record<string, unknown>) {
   return { applied: true, path: ref.path }
 }
 
+async function remove(path: string) {
+  const ref = db.doc(path)
+  const doc = await ref.get()
+  if (!doc.exists) fail(`${path} does not exist`)
+
+  const data = plain(doc.data())
+  if (!apply) return { dryRun: true, path, wouldDelete: data }
+
+  const backupFile = backup(path, data)
+  await ref.delete()
+  return { applied: true, path, deleted: data, backupFile }
+}
+
 if (!target) fail(USAGE)
 
 const commands: Record<string, () => Promise<unknown>> = {
   list: () => list(target, Number(extra) || DEFAULT_LIMIT),
   get: () => get(target),
   update: () => update(target, parseFields(extra)),
-  create: () => create(target, parseFields(extra))
+  create: () => create(target, parseFields(extra)),
+  delete: () => remove(target)
 }
 
 const run = commands[command ?? ''] ?? fail(USAGE)
