@@ -54,7 +54,11 @@ export default defineConfig({
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'maskable-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          { src: 'maskable-320x320.png', sizes: '320x320', type: 'image/png', purpose: 'maskable' },
+          // NOTE(LuizFerK): Chrome picks the smallest maskable icon at or above each ideal size: the launcher
+          // (83dp) lands on the lime tiles above, while the larger splash ideal lands here. Android 12+ masks the
+          // splash icon and draws a faint seam at the mask edge, so this one is the glyph on transparent instead.
+          { src: 'splash-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })
