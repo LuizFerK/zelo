@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { useEventListener, useLocalStorage } from '@vueuse/core'
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
+import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
+import { useAuth } from '../composables/useAuth'
 import { navItems, isNavActive } from '../nav'
 import ZeloLogo from './ZeloLogo.vue'
 
 const route = useRoute()
+const { signOut } = useAuth()
 const collapsed = useLocalStorage('zelo:sidebar-collapsed', false)
 
 function toggle() {
@@ -53,6 +55,18 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
     <button
       type="button"
       mt-auto h-11 px-3 flex items-center gap-3 rounded-xl text-sm font-medium text-muted whitespace-nowrap
+      class="hover:bg-white/4" transition-colors hover:text-fg
+      :title="collapsed ? 'Sair' : undefined"
+      aria-label="Sair"
+      @click="signOut"
+    >
+      <LogOut :size="18" :stroke-width="1.8" flex-shrink-0 />
+      <span transition-opacity :class="collapsed && 'opacity-0'">Sair</span>
+    </button>
+
+    <button
+      type="button"
+      h-11 px-3 flex items-center gap-3 rounded-xl text-sm font-medium text-muted whitespace-nowrap
       class="hover:bg-white/4" transition-colors hover:text-fg
       :title="collapsed ? 'Expandir menu (Ctrl+B)' : undefined"
       :aria-label="collapsed ? 'Expandir menu' : 'Recolher menu'"

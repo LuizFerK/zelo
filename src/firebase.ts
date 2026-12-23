@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app'
+import { indexedDBLocalPersistence, initializeAuth } from 'firebase/auth'
 import {
   initializeFirestore,
   persistentLocalCache,
@@ -22,3 +23,8 @@ const app = initializeApp(firebaseConfig)
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
 })
+
+// Auth state is kept in IndexedDB, so a signed-in session survives restarts and offline launches.
+// No popup/redirect resolver here: getAuth() would load the auth iframe on every mobile launch,
+// so sign-in passes it explicitly instead.
+export const auth = initializeAuth(app, { persistence: indexedDBLocalPersistence })

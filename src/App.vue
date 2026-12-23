@@ -3,10 +3,16 @@ import SidebarNav from './components/SidebarNav.vue'
 import BottomNav from './components/BottomNav.vue'
 import ConfirmModal from './components/ConfirmModal.vue'
 import SyncStatus from './components/SyncStatus.vue'
+import LoginScreen from './components/LoginScreen.vue'
+import { useAuth } from './composables/useAuth'
+
+// Views only mount once access is confirmed, so no Firestore listener starts before the rules allow it
+const { status } = useAuth()
 </script>
 
 <template>
-  <div h-screen w-full overflow-hidden flex relative bg-ink text-fg font-sans>
+  <LoginScreen v-if="status !== 'allowed'" />
+  <div v-else h-screen w-full overflow-hidden flex relative bg-ink text-fg font-sans>
     <SidebarNav hidden md:flex />
 
     <div flex-1 h-full overflow-hidden relative>
@@ -22,17 +28,3 @@ import SyncStatus from './components/SyncStatus.vue'
   </div>
 </template>
 
-<style scoped>
-.glow {
-  position: absolute;
-  top: -140px;
-  right: -80px;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: #C5F05A;
-  opacity: 0.06;
-  filter: blur(80px);
-  pointer-events: none;
-}
-</style>

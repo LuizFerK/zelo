@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Access is granted by creating allowed/{uid} in the Firebase console. Keeping the allowlist in
+    // the database instead of this file keeps the owner's identity out of the public repository.
+    function isAllowed() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/allowed/$(request.auth.uid));
+    }
+
+    match /allowed/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{collection}/{docId} {
+      allow read, write: if collection != 'allowed' && isAllowed();
+    }
+  }
+}

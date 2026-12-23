@@ -68,3 +68,17 @@ textarea {
 .scroll-pad {
   padding-bottom: calc(var(--dock-h) + 1.5rem);
 }
+
+/* Soft lime light in the top-right corner, shared by the app shell and the login screen */
+.glow {
+  position: absolute;
+  top: -140px;
+  right: -80px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: #C5F05A;
+  opacity: 0.06;
+  filter: blur(80px);
+  pointer-events: none;
+}
