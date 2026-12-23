@@ -4,7 +4,9 @@ import vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const BACKGROUND = '#0A0A0C'
+const THEME = '#0A0A0C'
+// NOTE(LuizFerK): Matches the icon tile so the launch splash reads as one lime surface
+const SPLASH = '#C5F05A'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -46,8 +48,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: BACKGROUND,
-        background_color: BACKGROUND,
+        theme_color: THEME,
+        background_color: SPLASH,
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
