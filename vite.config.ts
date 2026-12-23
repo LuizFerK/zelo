@@ -51,14 +51,11 @@ export default defineConfig({
         theme_color: THEME,
         background_color: SPLASH,
         icons: [
+          // NOTE(LuizFerK): No maskable icon on purpose. With one, HyperOS draws a faint seam around the tile on the
+          // launch splash; plain full-bleed tiles take the non-maskable path instead.
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          // NOTE(LuizFerK): Android uses this one tile for both the launcher and the launch splash. Shipping it
-          // larger than any on-screen size keeps the splash downscaling it: upscaling a small tile blurs the glyph
-          // and leaves a faint dark seam along its edge against the matching background_color. The outer 12px are
-          // lime at alpha 1/255 (alpha bleeding) so edge filtering blends into lime instead of transparent black;
-          // launcher masks crop far inside that ring.
-          { src: 'maskable-1024x1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'maskable' }
+          { src: 'pwa-1024x1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' }
         ]
       }
     })
