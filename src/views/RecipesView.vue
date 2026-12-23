@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick, type ComponentPublicInstance } from 'vue'
 import dayjs from 'dayjs'
+import { useElementSize } from '@vueuse/core'
 import { useRecipes } from '../composables/useRecipes'
 import RecipeSection from '../components/RecipeSection.vue'
 import RecipeDetailModal from '../components/RecipeDetailModal.vue'
@@ -44,10 +45,25 @@ function currentMealCategory(): MealCategory {
   return 'Janta'
 }
 
+const listRef = ref<HTMLElement | null>(null)
+const chipsRef = ref<HTMLElement | null>(null)
+const { height: listHeight } = useElementSize(listRef)
+
+// scrollTo on each container instead of scrollIntoView: Chrome runs only one smooth scrollIntoView
+// at a time, so scrolling the chip into view cancelled the list scroll and the chips did nothing
 function jumpTo(category: MealCategory, behavior: ScrollBehavior = 'smooth') {
   activeCategory.value = category
-  sectionRefs[category]?.scrollIntoView({ block: 'start', behavior })
-  document.querySelector(`[data-chip="${category}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior })
+  const section = sectionRefs[category]
+  const list = listRef.value
+  if (section && list) {
+    list.scrollTo({ top: section.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 8, behavior })
+  }
+
+  const chip = chipsRef.value?.querySelector<HTMLElement>(`[data-chip="${category}"]`)
+  const chips = chipsRef.value
+  if (chip && chips) {
+    chips.scrollTo({ left: chip.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2, behavior })
+  }
 }
 
 onMounted(async () => {
@@ -103,7 +119,7 @@ function openEditFromDetail() {
 
       <DietTabs md:hidden />
 
-      <div flex gap-2 overflow-x-auto class="no-scrollbar" -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap>
+      <div ref="chipsRef" flex gap-2 overflow-x-auto class="no-scrollbar" relative -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap>
         <button
           v-for="category in mealCategories"
           :key="category"
@@ -117,9 +133,15 @@ function openEditFromDetail() {
       </div>
     </div>
 
-    <main flex-1 min-h-0 overflow-y-auto class="no-scrollbar scroll-pad">
+    <main ref="listRef" flex-1 min-h-0 overflow-y-auto class="no-scrollbar scroll-pad">
       <div max-w-5xl mx-auto class="page-x" flex="~ col" gap-7 pt-2>
-        <div v-for="category in mealCategories" :key="category" :ref="setSectionRef(category)" scroll-mt-2>
+        <!-- The last section is as tall as the list so every category can be scrolled to the top -->
+        <div
+          v-for="category in mealCategories"
+          :key="category"
+          :ref="setSectionRef(category)"
+          :style="category === mealCategories[mealCategories.length - 1] ? { minHeight: `${listHeight}px` } : undefined"
+        >
           <RecipeSection
             :category="category"
             :recipes="visibleRecipes[category]"

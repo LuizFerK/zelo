@@ -30,8 +30,7 @@ function close() {
       <span text-sm font-medium text-muted>{{ recipe?.category }}</span>
     </template>
     <template #action>
-      <span v-if="recipe?.fromPlan" class="bg-accent/10" px-2.5 py-1 rounded-2 text-xs font-semibold text-accent>Do plano</span>
-      <button v-else @click="emit('edit')" class="btn-ghost" h-9>Editar</button>
+      <button v-if="!recipe?.fromPlan" @click="emit('edit')" class="btn-ghost" h-9>Editar</button>
     </template>
 
     <template v-if="recipe">
