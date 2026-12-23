@@ -206,20 +206,292 @@ const jantar = {
   frango: frango('Janta', { meat: '250 g', side: '230 g', oil: '1 col. chá', calories: 680, protein: 62 })
 }
 
+// Extra options that fit the same meal targets, plus sweets that fit the daily budget.
+// Macros are per portion as written (TACO/USDA raw values, whey as ~24 g protein per 30 g scoop).
+const panqueca = plan({
+  id: 'plan-cafe-panqueca',
+  title: 'Panqueca proteica de banana e aveia',
+  category: 'Café da manhã',
+  calories: 410,
+  protein: 30,
+  ingredients: [
+    { quantity: '1', name: 'Banana madura' },
+    { quantity: '2', name: 'Ovos inteiros' },
+    { quantity: '30 g', name: 'Aveia em flocos' },
+    { quantity: '15 g', name: 'Whey protein (meio scoop)' },
+    { quantity: 'a gosto', name: 'Canela' }
+  ],
+  steps: [
+    'Amasse a banana e misture com os ovos, a aveia, o whey e a canela até formar uma massa grossa',
+    'Aqueça uma frigideira antiaderente untada em fogo baixo',
+    'Despeje porções pequenas e vire quando aparecerem bolhas na superfície, cerca de 2 minutos de cada lado'
+  ]
+})
+
+const tapioca = plan({
+  id: 'plan-cafe-tapioca',
+  title: 'Tapioca recheada com ovos e queijo',
+  category: 'Café da manhã',
+  calories: 450,
+  protein: 26,
+  ingredients: [
+    { quantity: '60 g', name: 'Goma de tapioca hidratada' },
+    { quantity: '3', name: 'Ovos inteiros' },
+    { quantity: '30 g', name: 'Queijo muçarela' },
+    { quantity: '1/2', name: 'Tomate picado' },
+    { quantity: 'a gosto', name: 'Sal, orégano e pimenta' }
+  ],
+  steps: [
+    'Espalhe a goma peneirada na frigideira seca em fogo médio até firmar, cerca de 1 minuto de cada lado',
+    'Faça os ovos mexidos com o tomate, o sal e o orégano',
+    'Recheie a tapioca com os ovos e o queijo, dobre e deixe mais 1 minuto para o queijo derreter'
+  ]
+})
+
+const bowlPreTreino = plan({
+  id: 'plan-lanche-bowl',
+  title: 'Bowl pré-treino de iogurte, whey e aveia',
+  category: 'Lanche da tarde',
+  calories: 560,
+  protein: 42,
+  ingredients: [
+    { quantity: '170 g', name: 'Iogurte natural integral' },
+    { quantity: '30 g', name: 'Whey protein (1 scoop)' },
+    { quantity: '40 g', name: 'Aveia em flocos' },
+    { quantity: '1', name: 'Banana em rodelas' },
+    { quantity: '10 g', name: 'Chia (1 col. sopa)' },
+    { quantity: '10 g', name: 'Pasta de amendoim (1 col. chá cheia)' }
+  ],
+  steps: [
+    'Misture o whey no iogurte até ficar cremoso',
+    'Junte a aveia e a chia e deixe descansar 5 minutos para hidratar',
+    'Cubra com a banana e a pasta de amendoim. Coma 1h30 a 2h antes do treino, como o shake'
+  ]
+})
+
+const escondidinho = plan({
+  id: 'plan-almoco-escondidinho',
+  title: 'Escondidinho de carne moída com purê de batata',
+  category: 'Almoço',
+  calories: 740,
+  protein: 58,
+  ingredients: [
+    { quantity: '200 g', name: 'Carne moída magra, patinho (crua)' },
+    { quantity: '450 g', name: 'Batata' },
+    { quantity: '50 ml', name: 'Leite' },
+    { quantity: '30 g', name: 'Queijo muçarela ralado' },
+    { quantity: '1 col. sopa', name: 'Azeite' },
+    { quantity: '1/2', name: 'Cebola picada' },
+    { quantity: '1', name: 'Tomate picado' },
+    { quantity: 'a gosto', name: 'Alho, sal, pimenta e cheiro-verde' }
+  ],
+  steps: [
+    'Cozinhe a batata em água com sal até ficar macia e amasse com o leite e metade do azeite',
+    'Refogue a cebola e o alho no restante do azeite, junte a carne e frite até secar',
+    'Acrescente o tomate e cozinhe 5 minutos até formar um molho',
+    'Monte num refratário: carne embaixo, purê por cima e o queijo',
+    'Leve ao forno ou à airfryer a 200 °C por 10 a 15 minutos para gratinar. Rende bem como marmita'
+  ]
+})
+
+const mousse = plan({
+  id: 'plan-doce-mousse',
+  title: 'Mousse proteico de chocolate com ovo cozido',
+  category: 'Doces',
+  calories: 320,
+  protein: 40,
+  ingredients: [
+    { quantity: '2', name: 'Ovos cozidos' },
+    { quantity: '30 g', name: 'Whey protein de chocolate (1 scoop)' },
+    { quantity: '10 g', name: 'Cacau em pó (1 col. sopa cheia)' },
+    { quantity: '50 ml', name: 'Leite' },
+    { quantity: '1 col. chá', name: 'Essência de baunilha' },
+    { quantity: 'a gosto', name: 'Adoçante' }
+  ],
+  steps: [
+    'Cozinhe os ovos por 10 minutos, esfrie em água gelada e descasque',
+    'Bata os ovos com o whey, o cacau, o leite e a baunilha no liquidificador ou mixer até ficar totalmente liso',
+    'Prove e ajuste o adoçante. Se ficar grosso demais, junte mais um fio de leite',
+    'Distribua em potinhos e leve à geladeira por pelo menos 2 horas para firmar'
+  ]
+})
+
+const brigadeiro = plan({
+  id: 'plan-doce-brigadeiro',
+  title: 'Brigadeiro de whey sem fogo',
+  category: 'Doces',
+  calories: 200,
+  protein: 29,
+  ingredients: [
+    { quantity: '30 g', name: 'Whey protein de chocolate (1 scoop)' },
+    { quantity: '8 g', name: 'Cacau em pó (1 col. sopa)' },
+    { quantity: '10 g', name: 'Leite em pó (1 col. sopa)' },
+    { quantity: '20 ml', name: 'Leite, aos poucos' },
+    { quantity: 'a gosto', name: 'Cacau em pó para enrolar' }
+  ],
+  steps: [
+    'Misture o whey, o cacau e o leite em pó',
+    'Junte o leite colher a colher até virar uma massa que desgruda do pote',
+    'Enrole bolinhas, passe no cacau e leve à geladeira por 30 minutos'
+  ]
+})
+
+const boloCaneca = plan({
+  id: 'plan-doce-bolo-caneca',
+  title: 'Bolo de caneca proteico de chocolate',
+  category: 'Doces',
+  calories: 290,
+  protein: 35,
+  ingredients: [
+    { quantity: '1', name: 'Ovo' },
+    { quantity: '30 g', name: 'Whey protein de chocolate (1 scoop)' },
+    { quantity: '8 g', name: 'Cacau em pó (1 col. sopa)' },
+    { quantity: '15 g', name: 'Aveia em flocos (1 col. sopa)' },
+    { quantity: '30 ml', name: 'Leite (2 col. sopa)' },
+    { quantity: '1/2 col. chá', name: 'Fermento em pó' }
+  ],
+  steps: [
+    'Misture tudo numa caneca grande com um garfo até não sobrar grumos',
+    'Leve ao micro-ondas por 1 minuto e 30 segundos. Se o centro ainda estiver mole, mais 15 segundos',
+    'Espere 1 minuto antes de comer. Passou do ponto, o whey resseca'
+  ]
+})
+
+const sorveteBanana = plan({
+  id: 'plan-doce-sorvete',
+  title: 'Sorvete de banana com whey',
+  category: 'Doces',
+  calories: 240,
+  protein: 27,
+  ingredients: [
+    { quantity: '1', name: 'Banana congelada em rodelas' },
+    { quantity: '30 g', name: 'Whey protein de baunilha (1 scoop)' },
+    { quantity: '50 ml', name: 'Leite' },
+    { quantity: 'a gosto', name: 'Canela ou cacau em pó' }
+  ],
+  steps: [
+    'Congele a banana em rodelas por pelo menos 4 horas',
+    'Bata no processador ou liquidificador com o whey e o leite, raspando as laterais, até ficar cremoso',
+    'Sirva na hora como sorvete cremoso, ou congele mais 30 minutos para firmar'
+  ]
+})
+
+const iogurteMorango = plan({
+  id: 'plan-doce-iogurte',
+  title: 'Copo de iogurte proteico com morango',
+  category: 'Doces',
+  calories: 160,
+  protein: 20,
+  ingredients: [
+    { quantity: '170 g', name: 'Iogurte natural desnatado' },
+    { quantity: '15 g', name: 'Whey protein (meio scoop)' },
+    { quantity: '100 g', name: 'Morangos picados' }
+  ],
+  steps: [
+    'Misture o whey no iogurte até ficar liso',
+    'Monte em camadas com os morangos. Fica melhor depois de 30 minutos na geladeira'
+  ]
+})
+
+const pudimChia = plan({
+  id: 'plan-doce-pudim-chia',
+  title: 'Pudim de chia com cacau',
+  category: 'Doces',
+  calories: 190,
+  protein: 11,
+  ingredients: [
+    { quantity: '200 ml', name: 'Leite desnatado' },
+    { quantity: '20 g', name: 'Chia (2 col. sopa)' },
+    { quantity: '8 g', name: 'Cacau em pó (1 col. sopa)' },
+    { quantity: '1/2 col. chá', name: 'Essência de baunilha' },
+    { quantity: 'a gosto', name: 'Adoçante' }
+  ],
+  steps: [
+    'Misture o leite com o cacau, a baunilha e o adoçante até dissolver',
+    'Junte a chia, mexa bem e espere 5 minutos. Mexa de novo para não empelotar',
+    'Leve à geladeira por pelo menos 3 horas, ou de um dia para o outro'
+  ]
+})
+
+const morangoChocolate = plan({
+  id: 'plan-doce-morango-chocolate',
+  title: 'Morangos com chocolate amargo derretido',
+  category: 'Doces',
+  calories: 135,
+  protein: 2,
+  ingredients: [
+    { quantity: '150 g', name: 'Morangos' },
+    { quantity: '15 g', name: 'Chocolate 70% cacau (3 quadradinhos)' }
+  ],
+  steps: [
+    'Derreta o chocolate no micro-ondas em intervalos de 20 segundos, mexendo entre eles',
+    'Mergulhe ou regue os morangos e leve 10 minutos à geladeira para firmar'
+  ]
+})
+
+const bananaAssada = plan({
+  id: 'plan-doce-banana-assada',
+  title: 'Banana assada com canela e chocolate',
+  category: 'Doces',
+  calories: 150,
+  protein: 2,
+  ingredients: [
+    { quantity: '1', name: 'Banana madura' },
+    { quantity: '10 g', name: 'Chocolate 70% cacau (2 quadradinhos)' },
+    { quantity: 'a gosto', name: 'Canela' }
+  ],
+  steps: [
+    'Corte a banana ao meio no comprido, com casca',
+    'Polvilhe canela e coloque o chocolate picado por cima',
+    'Leve à airfryer ou ao forno a 200 °C por 8 a 10 minutos, até a banana amolecer e o chocolate derreter'
+  ]
+})
+
+const macaAssada = plan({
+  id: 'plan-doce-maca-assada',
+  title: 'Maçã assada com canela e iogurte',
+  category: 'Doces',
+  calories: 170,
+  protein: 6,
+  ingredients: [
+    { quantity: '1', name: 'Maçã' },
+    { quantity: '100 g', name: 'Iogurte natural' },
+    { quantity: '10 g', name: 'Aveia em flocos (1 col. sopa)' },
+    { quantity: 'a gosto', name: 'Canela' }
+  ],
+  steps: [
+    'Corte a maçã em cubos, polvilhe canela e leve à airfryer a 180 °C por 10 minutos, ou ao micro-ondas por 3 minutos tampada',
+    'Sirva morna sobre o iogurte e finalize com a aveia e mais canela'
+  ]
+})
+
 export const planRecipes: PlanRecipe[] = [
   cafeOvos,
   cafeOmelete,
+  panqueca,
+  tapioca,
   shake,
+  bowlPreTreino,
   ...Object.values(almoco),
-  ...Object.values(jantar)
+  escondidinho,
+  ...Object.values(jantar),
+  mousse,
+  brigadeiro,
+  boloCaneca,
+  sorveteBanana,
+  iogurteMorango,
+  pudimChia,
+  morangoChocolate,
+  bananaAssada,
+  macaAssada
 ]
 
 // Rotates through the plan's options so the suggestion changes every day.
 // Dinner lists the same dishes in a shifted order, so it never repeats the lunch protein.
 const suggestionPool: Record<DietMealId, PlanRecipe[]> = {
-  cafe: [cafeOvos, cafeOmelete],
-  almoco: [almoco.sobrecoxa, almoco.carne, almoco.frango],
-  lanche: [shake],
+  cafe: [cafeOvos, panqueca, cafeOmelete, tapioca],
+  almoco: [almoco.sobrecoxa, almoco.carne, almoco.frango, escondidinho],
+  lanche: [shake, bowlPreTreino],
   jantar: [jantar.carne, jantar.frango, jantar.sobrecoxa]
 }
 
@@ -243,7 +515,7 @@ export const dietTips = [
 ]
 
 export const essentials: EssentialsGroup[] = [
-  { name: 'Proteínas e laticínios', items: ['Ovos', 'Sobrecoxa desossada', 'Peito de frango', 'Carne moída magra', 'Leite', 'Queijo fatiado'] },
-  { name: 'Hortifrúti', items: ['Brócolis', 'Abobrinha', 'Tomate', 'Pimentão', 'Cebola', 'Alho', 'Banana', 'Maçã'] },
-  { name: 'Despensa e suplementos', items: ['Aveia em flocos', 'Chia', 'Arroz', 'Feijão', 'Pão', 'Whey protein', 'Creatina', 'Café', 'Chocolate', 'Azeite', 'Temperos'] }
+  { name: 'Proteínas e laticínios', items: ['Ovos', 'Sobrecoxa desossada', 'Peito de frango', 'Carne moída magra', 'Leite', 'Queijo fatiado', 'Iogurte natural'] },
+  { name: 'Hortifrúti', items: ['Brócolis', 'Abobrinha', 'Tomate', 'Pimentão', 'Cebola', 'Alho', 'Batata', 'Banana', 'Maçã', 'Morango'] },
+  { name: 'Despensa e suplementos', items: ['Aveia em flocos', 'Chia', 'Arroz', 'Feijão', 'Pão', 'Whey protein', 'Creatina', 'Café', 'Chocolate', 'Cacau em pó', 'Goma de tapioca', 'Azeite', 'Temperos'] }
 ]
