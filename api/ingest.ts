@@ -106,7 +106,11 @@ export async function POST(request: Request): Promise<Response> {
   const id = dedupeId(payload, postedAt)
   const result = parseNotification(payload.title, payload.text)
 
-  if (result.kind === 'ignored') return json(200, { status: 'ignored', reason: result.reason })
+  if (result.kind === 'ignored') {
+    // Logs only the app and the rule, never the text, so Vercel logs show which apps are delivering
+    console.log(`ignored ${payload.package}: ${result.reason}`)
+    return json(200, { status: 'ignored', reason: result.reason })
+  }
 
   // Kept so the patterns can be tuned against real wording; only readable by the app's owner
   if (result.kind === 'unparsed') {

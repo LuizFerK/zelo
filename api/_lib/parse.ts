@@ -70,6 +70,8 @@ function cleanName(raw: string | undefined): string | undefined {
   const name = raw
     ?.replace(LEADING_INSTALLMENT_RE, '')
     .replace(/\s+(?:no cart[ãa]o|com (?:o )?cart[ãa]o|cart[ãa]o final|final \d{4}|em \d{1,2}x|\d{1,2}x de).*$/i, '')
+    // Banks append the recipient's masked document: "Fulano, CPF ***.123.456-**" or "Loja CNPJ 12.345..."
+    .replace(/[,\s-]+(?:cpf|cnpj|chave)\b.*$/i, '')
     .replace(/\s+(?:foi|realizad[ao]|aprovad[ao]|com sucesso|via pix|às?\s+\d{1,2}[:h]\d{2}|em \d{2}\/\d{2}).*$/i, '')
     .replace(/[.!,;:]+$/, '')
     .trim()

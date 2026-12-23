@@ -60,6 +60,10 @@ describe('pix', () => {
     })
   })
 
+  test('drops the masked CPF after the recipient', () => {
+    expect(parseNotification('Pix enviado', 'Você enviou um Pix de R$ 10,00 para MARIA SOUZA, CPF ***.123.456-**')).toMatchObject({ name: 'Maria Souza', amount: 10 })
+  })
+
   test('recipient after a label', () => {
     const result = parseNotification('Pix realizado', 'Pix enviado com sucesso. Valor: R$ 20,00. Destinatário: DROGARIA CENTRAL')
     expect(result).toMatchObject({ kind: 'expense', name: 'Drogaria Central', amount: 20, category: 'Farmácia' })
