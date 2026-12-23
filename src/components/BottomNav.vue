@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { navItems } from '../nav'
+import { navItems, isNavActive } from '../nav'
 
 const route = useRoute()
 </script>
@@ -17,8 +17,8 @@ const route = useRoute()
         :key="item.name"
         :to="{ name: item.name }"
         flex-1 min-w-0 flex="~ col" items-center justify-center gap-0.5 rounded-4.5  transition-colors
-        :class="route.name === item.name ? 'bg-accent text-ink font-semibold' : 'text-subtle font-medium hover:text-fg'"
-        :aria-current="route.name === item.name ? 'page' : undefined"
+        :class="isNavActive(route, item.name) ? 'bg-accent text-ink font-semibold' : 'text-subtle font-medium hover:text-fg'"
+        :aria-current="isNavActive(route, item.name) ? 'page' : undefined"
       >
         <component :is="item.icon" :size="20" :stroke-width="1.8" />
         {{ item.label }}

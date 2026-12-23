@@ -11,7 +11,8 @@ import {
   orderBy
 } from 'firebase/firestore'
 import { capitalize, mealCategories } from '../utils'
-import type { Recipe, RecipeInput, MealCategory } from '../types'
+import type { BookRecipe, Recipe, RecipeInput, MealCategory } from '../types'
+import { planRecipes } from '../data/diet'
 import { queueWrite, reportSnapshot } from './useSyncStatus'
 
 const recipes = ref<Recipe[]>([])
@@ -28,10 +29,10 @@ export function useRecipes() {
 
   const groupedRecipes = computed(() => {
     const groups = Object.fromEntries(
-      mealCategories.map(category => [category, [] as Recipe[]])
-    ) as Record<MealCategory, Recipe[]>
+      mealCategories.map(category => [category, [] as BookRecipe[]])
+    ) as Record<MealCategory, BookRecipe[]>
 
-    for (const recipe of recipes.value) {
+    for (const recipe of [...planRecipes, ...recipes.value]) {
       groups[recipe.category]?.push(recipe)
     }
 

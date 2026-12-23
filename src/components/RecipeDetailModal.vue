@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BaseSheet from './BaseSheet.vue'
-import type { Recipe } from '../types'
+import type { BookRecipe } from '../types'
 import { capitalize, mealCategoryIcons } from '../utils'
 
 const props = defineProps<{
   modelValue: boolean
-  recipe: Recipe | null
+  recipe: BookRecipe | null
 }>()
 
 const emit = defineEmits<{
@@ -30,7 +30,8 @@ function close() {
       <span text-sm font-medium text-muted>{{ recipe?.category }}</span>
     </template>
     <template #action>
-      <button @click="emit('edit')" class="btn-ghost" h-9>Editar</button>
+      <span v-if="recipe?.fromPlan" class="bg-accent/10" px-2.5 py-1 rounded-2 text-xs font-semibold text-accent>Do plano</span>
+      <button v-else @click="emit('edit')" class="btn-ghost" h-9>Editar</button>
     </template>
 
     <template v-if="recipe">

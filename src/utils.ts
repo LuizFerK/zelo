@@ -50,6 +50,15 @@ export function formatCurrency(value: number): string {
   return `${sign}R$ ${formatted}`
 }
 
+export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
+  return value.toLocaleString('pt-BR', options)
+}
+
+// "terça-feira, 23 de dezembro"; page headers capitalize the first letter
+export function todayLabel(): string {
+  return new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
 // "3 a 4 séries de 8 a 12 repetições" -> "3–4 × 8–12"; anything else is shown as written
 export function formatSets(sets: string): string {
   const match = sets.match(/^(\d+)(?: a (\d+))? séries? (?:de (\d+)(?: a (\d+))? repetições|(.+))$/)

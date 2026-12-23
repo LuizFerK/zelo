@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import type { Recipe, MealCategory } from '../types'
+import type { BookRecipe, MealCategory } from '../types'
 import { mealCategoryIcons } from '../utils'
 import RecipeCard from './RecipeCard.vue'
 
 const props = defineProps<{
   category: MealCategory
-  recipes: Recipe[]
+  recipes: BookRecipe[]
 }>()
 
 defineEmits<{
-  (e: 'select', recipe: Recipe): void
+  (e: 'select', recipe: BookRecipe): void
 }>()
 
 const { icon, color } = mealCategoryIcons[props.category]

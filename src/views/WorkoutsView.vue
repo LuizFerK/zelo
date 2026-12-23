@@ -5,6 +5,7 @@ import WorkoutGroup from '../components/WorkoutGroup.vue'
 import WorkoutWeightSheet from '../components/WorkoutWeightSheet.vue'
 import PageHeader from '../components/PageHeader.vue'
 import Spinner from '../components/Spinner.vue'
+import ProgressRing from '../components/ProgressRing.vue'
 import { useWorkoutProgress } from '../composables/useWorkoutProgress'
 import { workoutDays } from '../data/workouts'
 import type { WorkoutDayId } from '../types'
@@ -26,11 +27,7 @@ const dayExercises = computed(() => currentDay.value.groups.flatMap(group => gro
 const dayDone = computed(() => dayExercises.value.filter(exercise => completed.value[exercise.id]).length)
 const dayWeighted = computed(() => dayExercises.value.filter(exercise => weights.value[exercise.id]).length)
 
-const RING_LENGTH = 2 * Math.PI * 20
-const ringDash = computed(() => {
-  const filled = dayExercises.value.length ? (dayDone.value / dayExercises.value.length) * RING_LENGTH : 0
-  return `${filled} ${RING_LENGTH}`
-})
+const dayRatio = computed(() => dayExercises.value.length ? dayDone.value / dayExercises.value.length : 0)
 
 async function handleResetDay() {
   if (await confirmModal('Desmarcar todos os exercícios de todos os dias?')) {
@@ -70,13 +67,7 @@ function handleSaveWeight(weight: number) {
       <WorkoutDaySwitch v-model="selectedDay" :days="days" />
 
       <section class="card" flex items-center gap-4 px-4 py-3.5 md:px-5.5 md:py-4.5>
-        <svg width="48" height="48" viewBox="0 0 48 48" role="img" :aria-label="`${dayDone} de ${dayExercises.length} exercícios feitos`" flex-shrink-0>
-          <circle cx="24" cy="24" r="20" fill="none" stroke="#26262C" stroke-width="5" />
-          <circle
-            cx="24" cy="24" r="20" fill="none" stroke="#C5F05A" stroke-width="5" stroke-linecap="round"
-            :stroke-dasharray="ringDash" :stroke-opacity="dayDone ? 1 : 0" transform="rotate(-90 24 24)" class="ring"
-          />
-        </svg>
+        <ProgressRing :ratio="dayRatio" :label="`${dayDone} de ${dayExercises.length} exercícios feitos`" />
         <div flex-1 min-w-0 flex="~ col" gap-0.5>
           <span class="text-[15px]"  md:text-base font-semibold>{{ dayDone }} de {{ dayExercises.length }} exercícios</span>
           <span text-sm text-subtle truncate>{{ currentDayLabel.detail }}</span>
@@ -110,8 +101,3 @@ function handleSaveWeight(weight: number) {
   </div>
 </template>
 
-<style scoped>
-.ring {
-  transition: stroke-dasharray 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-</style>

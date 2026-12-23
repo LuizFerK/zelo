@@ -2,7 +2,7 @@
 import { useRoute } from 'vue-router'
 import { useEventListener, useLocalStorage } from '@vueuse/core'
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
-import { navItems } from '../nav'
+import { navItems, isNavActive } from '../nav'
 import ZeloLogo from './ZeloLogo.vue'
 
 const route = useRoute()
@@ -43,8 +43,8 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
       :to="{ name: item.name }"
       :title="collapsed ? item.label : undefined"
       h-11 px-3 flex items-center gap-3 rounded-xl text-sm whitespace-nowrap transition-colors
-      :class="route.name === item.name ? 'bg-accent/10 text-accent font-semibold' : 'text-muted font-medium hover:text-fg hover:bg-white/4'"
-      :aria-current="route.name === item.name ? 'page' : undefined"
+      :class="isNavActive(route, item.name) ? 'bg-accent/10 text-accent font-semibold' : 'text-muted font-medium hover:text-fg hover:bg-white/4'"
+      :aria-current="isNavActive(route, item.name) ? 'page' : undefined"
     >
       <component :is="item.icon" :size="18" :stroke-width="1.8" flex-shrink-0 />
       <span transition-opacity :class="collapsed && 'opacity-0'">{{ item.label }}</span>

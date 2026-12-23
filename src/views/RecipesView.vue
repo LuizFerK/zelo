@@ -6,9 +6,10 @@ import RecipeSection from '../components/RecipeSection.vue'
 import RecipeDetailModal from '../components/RecipeDetailModal.vue'
 import RecipeFormModal from '../components/RecipeFormModal.vue'
 import PageHeader from '../components/PageHeader.vue'
+import DietTabs from '../components/DietTabs.vue'
 import { Plus, Search } from 'lucide-vue-next'
 import { mealCategories } from '../utils'
-import type { MealCategory, Recipe } from '../types'
+import type { MealCategory, BookRecipe, Recipe } from '../types'
 
 const { groupedRecipes } = useRecipes()
 
@@ -24,7 +25,7 @@ const visibleRecipes = computed(() => {
       category,
       groupedRecipes.value[category].filter(recipe => recipe.title.toLowerCase().includes(term))
     ])
-  ) as Record<MealCategory, Recipe[]>
+  ) as Record<MealCategory, BookRecipe[]>
 })
 
 const sectionRefs: Record<string, HTMLElement | null> = {}
@@ -56,7 +57,7 @@ onMounted(async () => {
 
 const showForm = ref(false)
 const showDetail = ref(false)
-const selectedRecipe = ref<Recipe | null>(null)
+const selectedRecipe = ref<BookRecipe | null>(null)
 const editingRecipe = ref<Recipe | null>(null)
 
 function openAdd() {
@@ -64,14 +65,17 @@ function openAdd() {
   showForm.value = true
 }
 
-function openDetail(recipe: Recipe) {
+function openDetail(recipe: BookRecipe) {
   selectedRecipe.value = recipe
   showDetail.value = true
 }
 
 function openEditFromDetail() {
+  const recipe = selectedRecipe.value
+  if (!recipe || recipe.fromPlan) return
+
   showDetail.value = false
-  editingRecipe.value = selectedRecipe.value
+  editingRecipe.value = recipe
   showForm.value = true
 }
 </script>
@@ -79,8 +83,9 @@ function openEditFromDetail() {
 <template>
   <div h-full flex="~ col">
     <div max-w-5xl w-full mx-auto box-border class="page-x" pt-14 md:pt-10 pb-4 flex="~ col" gap-5>
-      <PageHeader eyebrow="Livro de receitas" title="Receitas">
+      <PageHeader eyebrow="Livro de receitas" title="Dieta">
         <template #actions>
+          <DietTabs hidden md:grid />
           <label class="border-white/8 focus-within:border-accent/50" hidden md:flex items-center gap-2.5 h-11 w-64 box-border px-3.5 rounded-xl bg-surface border  text-subtle >
             <Search :size="18" flex-shrink-0 />
             <span sr-only>Buscar prato</span>
@@ -95,6 +100,8 @@ function openEditFromDetail() {
           </button>
         </template>
       </PageHeader>
+
+      <DietTabs md:hidden />
 
       <div flex gap-2 overflow-x-auto class="no-scrollbar" -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap>
         <button

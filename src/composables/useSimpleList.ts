@@ -29,19 +29,25 @@ export function createSimpleListStore(collectionName: string) {
     }
 
     function addItem(title: string) {
-      // The id is generated locally so the insert and the reorder go out as one batch,
-      // which also works offline where nothing round-trips to the server.
-      const newRef = doc(collection(db, collectionName))
-      const batch = writeBatch(db)
+      addItems([title])
+    }
 
-      batch.set(newRef, {
-        title: capitalize(title),
-        completed: false,
-        order: 0,
-        createdAt: serverTimestamp()
+    // Inserts at the top, keeping the given order. Ids are generated locally so the inserts and the
+    // reorder go out as one batch, which also works offline where nothing round-trips to the server.
+    function addItems(titles: string[]) {
+      if (!titles.length) return
+
+      const batch = writeBatch(db)
+      titles.forEach((title, index) => {
+        batch.set(doc(collection(db, collectionName)), {
+          title: capitalize(title),
+          completed: false,
+          order: index,
+          createdAt: serverTimestamp()
+        })
       })
       items.value.forEach((item, index) => {
-        batch.update(doc(db, collectionName, item.id), { order: index + 1 })
+        batch.update(doc(db, collectionName, item.id), { order: titles.length + index })
       })
 
       queueWrite(batch.commit())
@@ -92,6 +98,7 @@ export function createSimpleListStore(collectionName: string) {
       items,
       loading,
       addItem,
+      addItems,
       removeItem,
       clearAll,
       toggleItem,

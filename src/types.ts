@@ -47,18 +47,32 @@ export interface Ingredient {
   name: string
 }
 
-export interface Recipe {
-  id: string
+export interface RecipeInput {
   title: string
   category: MealCategory
   ingredients: Ingredient[]
   steps: string[]
   calories?: number
   protein?: number
+}
+
+interface RecipeBase extends RecipeInput {
+  id: string
+}
+
+// A user's recipe, stored in Firestore. `fromPlan` is only a type-level discriminant, never persisted.
+export interface Recipe extends RecipeBase {
+  fromPlan?: false
   createdAt: Timestamp
 }
 
-export type RecipeInput = Omit<Recipe, 'id' | 'createdAt'>
+// Read-only recipe bundled with the diet plan
+export interface PlanRecipe extends RecipeBase {
+  fromPlan: true
+}
+
+// What the recipe book shows; narrowing on `fromPlan` tells which ones can be edited
+export type BookRecipe = Recipe | PlanRecipe
 
 export type MealCategoryIcon = {
   [key in MealCategory]: {
@@ -94,4 +108,30 @@ export interface WorkoutDay {
   id: WorkoutDayId
   label: string
   groups: MuscleGroup[]
+}
+
+export type DietMealId = 'cafe' | 'almoco' | 'lanche' | 'jantar'
+
+export interface Macros {
+  kcal: number
+  protein: number
+  carbs: number
+  fat: number
+}
+
+export interface DietMeal extends Macros {
+  id: DietMealId
+  name: string
+  tag?: string
+  when: string
+}
+
+export interface DietLog {
+  meals: Partial<Record<DietMealId, boolean>>
+  water: number
+}
+
+export interface EssentialsGroup {
+  name: string
+  items: string[]
 }
